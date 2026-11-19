@@ -1,0 +1,51 @@
+[build-system]
+requires = ["flit_core>=3.4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "llm_abstract_homogenization"
+version = "0.0.0"
+description = "llm-abstract-homogenization: A framework for SAN semestral project 2026"
+authors = [
+    { name = "Oleksii Kolesnichenko", email = "oleksii.kolesnichenko@gmail.com" },
+    { name = "Roman Romanov", email = "romanrom@fel.cvut.cz" },
+    { name = "Alisa Skulakova", email = "skulaali@fel.cvut.cz" },
+    { name = "Vazgen Arutyunyan", email = "arutyvaz@fel.cvut.cz" },
+]
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = []
+dependencies = [
+    "ipykernel>=7.1.0",
+    "jupyter>=1.0.0",
+    "ipywidgets>=8.1.0"
+]
+
+[project.optional-dependencies]
+
+[project.urls]
+Repository = "https://github.com/kolesole/llm-abstract-homogenization"
+Issues = "https://github.com/kolesole/llm-abstract-homogenization/issues"
+
+[tool.ruff]
+line-length = 121
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "B",    # flake8-bugbear
+    "D",    # pydocstyle
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "SIM",  # flake8-simplify
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]

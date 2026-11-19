@@ -22,6 +22,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dev = [
+    "ruff>=0.14.10",
+]
 
 [project.urls]
 Repository = "https://github.com/kolesole/llm-abstract-homogenization"

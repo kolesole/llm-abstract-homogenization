@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from llm_abstract_homogenization.preprocess.reporting import LANGUAGES, Rows, StepReport
+from llm_abstract_homogenization.preprocess.reporting import Rows, StepReport
 from llm_abstract_homogenization.preprocess.text import (
     REPLACEMENT_CHARACTER,
     TRANSFORMS,
@@ -11,8 +11,8 @@ from llm_abstract_homogenization.preprocess.text import (
 )
 
 TITLE = "PDF item 3: text normalization"
-TEXT_COLUMNS = ("title_cs", "title_en", "abstract_cs", "abstract_en", "department", "programme")
-KEYWORD_COLUMNS = ("keywords_cs", "keywords_en")
+TEXT_COLUMNS = ("title_en", "abstract_en", "department", "programme")
+KEYWORD_COLUMNS = ("keywords_en",)
 EXAMPLES_PER_CHANGE = 20
 # Line breaks and spaces are too common to be worth showing.
 NO_EXAMPLES = ("line breaks", "redundant whitespace")
@@ -56,31 +56,24 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         return result
 
     for row in rows:
-        for lang in LANGUAGES:
-            texts = (row[f"title_{lang}"], row[f"abstract_{lang}"])
-            row[f"flag_corrupted_text_{lang}"] = any(REPLACEMENT_CHARACTER in text for text in texts if text)
+        texts = (row["title_en"], row["abstract_en"])
+        row["flag_corrupted_text_en"] = any(REPLACEMENT_CHARACTER in text for text in texts if text)
         for column in TEXT_COLUMNS:
             row[column] = clean(row, column, row[column])
         for column in KEYWORD_COLUMNS:
             row[column] = list(filter(None, (clean(row, column, value) for value in row[column])))
 
     for row in rows:
-        for lang in LANGUAGES:
-            row[f"flag_has_formula_{lang}"] = has_formula(row[f"abstract_{lang}"])
+        row["flag_has_formula_en"] = has_formula(row["abstract_en"])
 
     columns = [*TEXT_COLUMNS, *KEYWORD_COLUMNS]
     report = StepReport(
         metrics={
             "values changed by anything": sum(changes.values()),
-            "theses with unrecoverable characters (U+FFFD)": sum(
-                row["flag_corrupted_text_cs"] or row["flag_corrupted_text_en"] for row in rows
-            ),
+            "theses with unrecoverable characters (U+FFFD)": sum(row["flag_corrupted_text_en"] for row in rows),
+            "abstracts with LaTeX formulas, which are kept as written": sum(row["flag_has_formula_en"] for row in rows),
         },
         tables={
-            "Abstracts with LaTeX formulas, which are kept as written": (
-                ["abstract", "theses"],
-                [[lang, sum(row[f"flag_has_formula_{lang}"] for row in rows)] for lang in LANGUAGES],
-            ),
             "Values changed, per kind of change and column": (
                 ["change", *columns],
                 [[name, *(changes[(name, column)] for column in columns)] for name, _ in TRANSFORMS],

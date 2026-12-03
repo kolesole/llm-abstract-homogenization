@@ -9,7 +9,6 @@ from pathlib import Path
 
 Rows = list[dict[str, object]]
 PERIOD_ORDER = ("before", "transition", "post", "outside")
-LANGUAGES = ("cs", "en")
 
 
 @dataclass

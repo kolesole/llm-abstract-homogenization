@@ -7,18 +7,18 @@ from llm_abstract_homogenization.preprocess.duplicates import (
     duplicate_groups,
     later_duplicates,
 )
-from llm_abstract_homogenization.preprocess.reporting import LANGUAGES, Rows, StepReport, count_by_period
+from llm_abstract_homogenization.preprocess.reporting import Rows, StepReport, count_by_period
 
 TITLE = "PDF item 1: duplicates"
 
 
 def _record_keys(rows: Rows) -> list[str | None]:
-    """Describe a thesis by author, type and titles; the same description means the same record."""
+    """Describe a thesis by author, type and title; the same description means the same record."""
     keys = []
     for row in rows:
-        titles = [canonical_text(row[f"title_{lang}"] or "") for lang in LANGUAGES]
-        known = row["author_key"] and any(titles)
-        keys.append("|".join([row["author_key"], row["thesis_type"], *titles]) if known else None)
+        title = canonical_text(row["title_en"] or "")
+        known = row["author_key"] and title
+        keys.append("|".join([row["author_key"], row["thesis_type"], title]) if known else None)
     return keys
 
 
@@ -44,26 +44,24 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
             details.append(_detail(row, "record", group, "same author, type and title", row["title_en"] or ""))
 
     summary = [["record", len(first_group), sum(g is not None for g in record_groups), "-", "-"]]
-    for lang in LANGUAGES:
-        # Placeholders are all alike and would form meaningless groups.
-        texts = [None if row[f"flag_placeholder_abstract_{lang}"] else row[f"abstract_{lang}"] for row in rows]
-        groups = duplicate_groups(texts)
-        variants: dict[int, set[str]] = {}
-        for text, group in zip(texts, groups, strict=True):
-            if group is not None:
-                variants.setdefault(group, set()).add(canonical_text(text))
-        for row, group, later in zip(rows, groups, later_duplicates(groups, order), strict=True):
-            row[f"duplicate_group_{lang}"] = group
-            row[f"flag_duplicate_abstract_{lang}"] = later
-            if group is not None:
-                kind = "identical" if len(variants[group]) == 1 else "near-identical"
-                details.append(_detail(row, f"abstract_{lang}", group, kind, row[f"abstract_{lang}"]))
-        identical = sum(len(texts_) == 1 for texts_ in variants.values())
-        summary.append(
-            [f"abstract_{lang}", len(variants), sum(g is not None for g in groups), identical, len(variants) - identical]
-        )
+    # Placeholders are all alike and would form meaningless groups.
+    texts = [None if row["flag_placeholder_abstract_en"] else row["abstract_en"] for row in rows]
+    groups = duplicate_groups(texts)
+    variants: dict[int, set[str]] = {}
+    for text, group in zip(texts, groups, strict=True):
+        if group is not None:
+            variants.setdefault(group, set()).add(canonical_text(text))
+    for row, group, later in zip(rows, groups, later_duplicates(groups, order), strict=True):
+        row["duplicate_group_en"] = group
+        row["flag_duplicate_abstract_en"] = later
+        if group is not None:
+            kind = "identical" if len(variants[group]) == 1 else "near-identical"
+            details.append(_detail(row, "abstract_en", group, kind, row["abstract_en"]))
+    identical = sum(len(different) == 1 for different in variants.values())
+    grouped = sum(group is not None for group in groups)
+    summary.append(["abstract_en", len(variants), grouped, identical, len(variants) - identical])
 
-    flags = ["flag_duplicate_record", *(f"flag_duplicate_abstract_{lang}" for lang in LANGUAGES)]
+    flags = ["flag_duplicate_record", "flag_duplicate_abstract_en"]
     report = StepReport(
         metrics={"near-identical means Jaccard of": f"{NEAR_DUPLICATE_JACCARD} on {SHINGLE_WORDS}-word shingles"},
         tables={

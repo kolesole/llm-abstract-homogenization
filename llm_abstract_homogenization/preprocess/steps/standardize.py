@@ -47,10 +47,9 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
     """
     keyword_splits = 0
     for row in rows:
-        for column in ("keywords_cs", "keywords_en"):
-            before = len(row[column])
-            row[column] = split_keywords(row[column])
-            keyword_splits += len(row[column]) > before
+        before = len(row["keywords_en"])
+        row["keywords_en"] = split_keywords(row["keywords_en"])
+        keyword_splits += len(row["keywords_en"]) > before
         row["language"] = row["language"].lower() if row["language"] else None
         row["period"] = period_of(row["year"])
 

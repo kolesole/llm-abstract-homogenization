@@ -86,7 +86,7 @@ def test_preprocess_builds_table_and_report(tmp_path):
     assert list(first["keywords_en"]) == ["bridge", "concrete"]
     assert list(first["supervisor"]) == ["Novák, Jan"]
     assert first["language"] == "cze"
-    assert (first["detected_lang_en"], first["detected_lang_cs"]) == ("en", "cs")
+    assert first["detected_lang_en"] == "en"
     assert not first["flag_wrong_language_en"]
     assert first["flag_missing_metadata"]
     assert first["duplicate_group_en"] == second["duplicate_group_en"] == 0
@@ -107,17 +107,27 @@ def test_preprocess_builds_table_and_report(tmp_path):
     assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 6
     assert (tmp_path / "processed" / "details" / "duplicates.csv").exists()
     assert "author_key" not in table.columns
-    assert table["duplicate_group_cs"].dtype == "Int64"
+    assert table["duplicate_group_en"].dtype == "Int64"
+    # Czech texts are in the raw record but not part of the dataset.
+    assert not [column for column in table.columns if column.endswith(("_cs", "_cs_en"))]
     assert not first["flag_has_formula_en"]
     assert not first["flag_duplicate_record"]
     assert first["programme"] == second["programme"] == "Informatika"
     assert "Informatika 2009" in (tmp_path / "processed" / "details" / "programme_spellings.csv").read_text("utf-8")
-    assert str(first["duplicate_group_cs"]) == "0"
 
     exported = pd.read_csv(tmp_path / "processed" / "theses.csv", dtype={"handle": str})
     assert list(exported["handle"]) == ["10/1", "10/2"]
     assert exported["keywords_en"][0] == "bridge; concrete"
     assert exported["supervisor"][0] == "Novák, Jan"
+
+
+def test_thesis_without_english_abstract_is_kept_and_flagged(tmp_path):
+    write_raw(tmp_path, [record("10/1", abstract_en="")])
+
+    table = pd.read_parquet(preprocess(tmp_path, range(2019, 2027), tmp_path / "reports"))
+
+    assert list(table["handle"]) == ["10/1"]
+    assert table["flag_missing_abstract_en"][0]
 
 
 def test_rerun_from_a_step_rebuilds_everything_after_it(tmp_path, monkeypatch):

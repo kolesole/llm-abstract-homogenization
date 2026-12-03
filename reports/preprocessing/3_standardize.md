@@ -2,18 +2,18 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-03T22:40:52+00:00 |
+| run at | 2026-12-03T22:51:59+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 31120 |
 | rows out | 31120 |
-| seconds | 3.3 |
+| seconds | 2.6 |
 | person name spellings before | 15241 |
 | persons after unification | 10447 |
 | name values that are not a person | 76 |
 | programme spellings before | 137 |
 | programmes after unification | 130 |
-| keyword lists that had joined keywords | 1298 |
+| keyword lists that had joined keywords | 649 |
 
 ## Theses per faculty
 

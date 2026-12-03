@@ -135,8 +135,8 @@ def to_row(record: RawRecord, faculty_sets: set[str], set_names: dict[str, str])
         "supervisor": record.values("dc.contributor.advisor"),
         "reviewer": record.values("dc.contributor.referee"),
     }
-    for lang in ("cs", "en"):
-        row[f"title_{lang}"] = record.first("dc.title", lang)
-        row[f"abstract_{lang}"] = max(record.values("dc.description.abstract", lang), key=len, default=None)
-        row[f"keywords_{lang}"] = record.values("dc.subject", lang)
+    # Only the English texts are studied.
+    row["title_en"] = record.first("dc.title", "en")
+    row["abstract_en"] = max(record.values("dc.description.abstract", "en"), key=len, default=None)
+    row["keywords_en"] = record.values("dc.subject", "en")
     return row

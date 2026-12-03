@@ -9,7 +9,6 @@ from llm_abstract_homogenization.preprocess.quality import (
     quality_flags,
 )
 from llm_abstract_homogenization.preprocess.reporting import (
-    LANGUAGES,
     PERIOD_ORDER,
     Rows,
     StepReport,
@@ -18,22 +17,21 @@ from llm_abstract_homogenization.preprocess.reporting import (
 )
 
 TITLE = "PDF item 2: missing values and invalid abstracts"
-CHECKED_COLUMNS = (*METADATA_COLUMNS, "language", "title_cs", "title_en", "keywords_cs", "keywords_en")
+CHECKED_COLUMNS = (*METADATA_COLUMNS, "language", "title_en", "keywords_en")
 
 
 def _length_table(rows: Rows) -> tuple[list[str], list[list[object]]]:
     table = []
-    for lang in LANGUAGES:
-        for period in PERIOD_ORDER:
-            words = [
-                len(row[f"abstract_{lang}"].split())
-                for row in rows
-                if (row["period"] or "outside") == period and row[f"abstract_{lang}"]
-            ]
-            if len(words) > 1:
-                cuts = statistics.quantiles(words, n=100, method="inclusive")
-                table.append([lang, period, len(words), min(words), cuts[0], cuts[49], cuts[98], max(words)])
-    return ["abstract", "period", "count", "min", "p1", "median", "p99", "max"], table
+    for period in PERIOD_ORDER:
+        words = [
+            len(row["abstract_en"].split())
+            for row in rows
+            if (row["period"] or "outside") == period and row["abstract_en"]
+        ]
+        if len(words) > 1:
+            cuts = statistics.quantiles(words, n=100, method="inclusive")
+            table.append([period, len(words), min(words), cuts[0], cuts[49], cuts[98], max(words)])
+    return ["period", "count", "min", "p1", "median", "p99", "max"], table
 
 
 def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
@@ -46,22 +44,20 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
     invalid = []
     for row in rows:
         row.update(quality_flags(row))
-        for lang in LANGUAGES:
-            text = row[f"abstract_{lang}"]
-            for issue, present in abstract_flags(text).items():
-                if present and issue != "missing":
-                    invalid.append(
-                        {
-                            "handle": row["handle"],
-                            "abstract": lang,
-                            "issue": issue,
-                            "words": len(text.split()),
-                            "start": text[:100],
-                            "end": text[-60:],
-                        }
-                    )
+        text = row["abstract_en"]
+        for issue, present in abstract_flags(text).items():
+            if present and issue != "missing":
+                invalid.append(
+                    {
+                        "handle": row["handle"],
+                        "issue": issue,
+                        "words": len(text.split()),
+                        "start": text[:100],
+                        "end": text[-60:],
+                    }
+                )
 
-    flags = [f"flag_{issue}_abstract_{lang}" for issue in abstract_flags(None) for lang in LANGUAGES]
+    flags = [f"flag_{issue}_abstract_en" for issue in abstract_flags(None)]
     report = StepReport(
         metrics={"short means fewer words than": MIN_ABSTRACT_WORDS},
         tables={

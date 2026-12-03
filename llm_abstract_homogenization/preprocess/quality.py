@@ -50,9 +50,6 @@ def quality_flags(row: dict[str, object]) -> dict[str, bool]:
     Args:
         row: Cleaned row.
     """
-    flags: dict[str, bool] = {}
-    for lang in ("cs", "en"):
-        for name, value in abstract_flags(row[f"abstract_{lang}"]).items():
-            flags[f"flag_{name}_abstract_{lang}"] = value
+    flags = {f"flag_{name}_abstract_en": value for name, value in abstract_flags(row["abstract_en"]).items()}
     flags["flag_missing_metadata"] = any(not row[column] for column in METADATA_COLUMNS)
     return flags

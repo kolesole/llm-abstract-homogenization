@@ -35,14 +35,13 @@ STEPS = {
     "duplicates": duplicates,
 }
 DEFAULT_REPORTS_DIR = Path("reports/preprocessing")
-LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_cs", "keywords_en")
+LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_en")
 # Names contain commas and keywords never contain a semicolon.
 LIST_SEPARATOR = "; "
 COLUMNS = (
     ["handle", "date_issued", "year", "period", "thesis_type", "faculty", "department", "programme", "language"]
     + ["supervisor", "reviewer", "supervisor_key", "reviewer_key"]
-    + ["title_cs", "title_en", "abstract_cs", "abstract_en", "keywords_cs", "keywords_en"]
-    + ["detected_lang_cs", "detected_lang_en", "duplicate_group_cs", "duplicate_group_en"]
+    + ["title_en", "abstract_en", "keywords_en", "detected_lang_en", "duplicate_group_en"]
 )
 
 
@@ -82,7 +81,7 @@ def _finalize(rows: Rows, data_dir: Path, reports_dir: Path, context: dict[str, 
     columns = COLUMNS + flags
     output = data_dir / "processed" / "theses.parquet"
     table = pd.DataFrame(rows, columns=columns)
-    table = table.astype({"duplicate_group_cs": "Int64", "duplicate_group_en": "Int64"})
+    table = table.astype({"duplicate_group_en": "Int64"})
     table.to_parquet(output, index=False)
     write_csv(table, output.with_suffix(".csv"))
     write_summary(table, context, reports_dir)

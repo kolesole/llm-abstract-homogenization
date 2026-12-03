@@ -1,11 +1,10 @@
-"""Report on flagged theses and on the completeness of the download."""
+"""Summary of all flags per faculty and period."""
 
-from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
-PERIOD_ORDER = ("before", "transition", "post", "outside")
+from llm_abstract_homogenization.preprocess.reporting import PERIOD_ORDER, markdown_table, share
 
 
 def flag_counts(table: pd.DataFrame) -> pd.DataFrame:
@@ -18,10 +17,7 @@ def flag_counts(table: pd.DataFrame) -> pd.DataFrame:
         Columns ``flag``, ``faculty``, ``period``, ``flagged``, ``total`` and ``share``.
     """
     flags = [column for column in table.columns if column.startswith("flag_")]
-    keyed = table.assign(
-        faculty=table["faculty"].fillna("(unknown)"),
-        period=table["period"].fillna("outside"),
-    )
+    keyed = table.assign(faculty=table["faculty"].fillna("(unknown)"), period=table["period"].fillna("outside"))
     grouped = keyed.groupby(["faculty", "period"])[flags]
     flagged = grouped.sum().melt(var_name="flag", value_name="flagged", ignore_index=False).reset_index()
     totals = grouped.size().rename("total").reset_index()
@@ -30,68 +26,40 @@ def flag_counts(table: pd.DataFrame) -> pd.DataFrame:
     return counts[["flag", "faculty", "period", "flagged", "total", "share"]]
 
 
-def _markdown_table(header: list[str], rows: list[list[object]]) -> str:
-    lines = [header, ["---"] * len(header), *rows]
-    return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
-
-
-def _share_table(counts: pd.DataFrame, group: str) -> str:
-    summed = counts.groupby(["flag", group])[["flagged", "total"]].sum()
-    present = set(counts[group])
-    columns = [p for p in PERIOD_ORDER if p in present] if group == "period" else sorted(present)
+def _share_table(counts: pd.DataFrame) -> str:
+    summed = counts.groupby(["flag", "period"])[["flagged", "total"]].sum()
+    periods = [period for period in PERIOD_ORDER if period in set(counts["period"])]
     rows = []
     for flag in dict.fromkeys(counts["flag"]):
         cells = [flag]
-        for column in columns:
-            if (flag, column) in summed.index:
-                flagged, total = summed.loc[(flag, column)]
-                cells.append(f"{flagged} ({flagged / total:.1%})")
-            else:
-                cells.append("0")
+        for period in periods:
+            present = (flag, period) in summed.index
+            cells.append(share(*summed.loc[(flag, period)]) if present else "-")
         rows.append(cells)
-    return _markdown_table(["flag", *columns], rows)
+    return markdown_table(["flag", *periods], rows)
 
 
-def _completeness_table(table: pd.DataFrame, expected: dict[str, dict[str, int]], years: range) -> str:
-    found = Counter(zip(table["year"], table["thesis_type"], strict=True))
-    rows = []
-    for year in years:
-        for kind, count in expected.get(str(year), {}).items():
-            rows.append([year, kind, found[(year, kind)], count, found[(year, kind)] - count])
-    return _markdown_table(["year", "type", "in table", "search API", "difference"], rows)
-
-
-def write_report(
-    table: pd.DataFrame,
-    manifest: dict[str, object],
-    skipped: dict[str, int],
-    years: range,
-    output_dir: Path,
-) -> None:
-    """Write ``report.md`` and ``flag_counts.csv``.
+def write_summary(table: pd.DataFrame, context: dict[str, object], reports_dir: Path) -> None:
+    """Write ``summary.md`` and ``flag_counts.csv``.
 
     Args:
         table: Final table of theses.
-        manifest: Manifest of the download.
-        skipped: Number of records left out, per reason.
-        years: Years of issue included in the table.
-        output_dir: Directory of the processed data.
+        context: Facts about the run.
+        reports_dir: Directory of the aggregated reports.
     """
+    reports_dir.mkdir(parents=True, exist_ok=True)
     counts = flag_counts(table)
-    counts.to_csv(output_dir / "flag_counts.csv", index=False)
+    counts.to_csv(reports_dir / "flag_counts.csv", index=False)
     sections = [
-        "# Data quality report",
-        f"Downloaded: {manifest['finished_at']}. Years: {years.start}-{years.stop - 1}. Theses: {len(table)}.",
-        "## Records left out",
-        _markdown_table(["reason", "records"], [[reason, count] for reason, count in skipped.items()]),
-        "## Completeness",
-        _completeness_table(table, manifest.get("expected_counts", {}), years),
+        "# Flags of all preprocessing steps",
+        markdown_table(["fact", "value"], [*context.items(), ("theses", len(table))]),
+        "A rule that excludes far more theses of one period than of another can bias the comparison.",
         "## Flags by period",
-        _share_table(counts, "period"),
+        _share_table(counts),
         "## Flags by faculty",
-        "\n\n".join(
-            f"### {faculty}\n\n{_share_table(counts[counts['faculty'] == faculty], 'period')}"
+        *(
+            f"### {faculty}\n\n{_share_table(counts[counts['faculty'] == faculty])}"
             for faculty in sorted(set(counts["faculty"]))
         ),
     ]
-    (output_dir / "report.md").write_text("\n\n".join(sections) + "\n", "utf-8")
+    (reports_dir / "summary.md").write_text("\n\n".join(sections) + "\n", "utf-8")

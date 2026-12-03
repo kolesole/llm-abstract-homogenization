@@ -38,5 +38,13 @@ def test_unify_programmes_uses_most_common_spelling():
     assert unify_programmes(values) == ["Otevřená informatika"] * 3 + [None]
 
 
+def test_unify_programmes_ignores_curriculum_versions():
+    values = ["Informatika 2009", "Informatika, platnost do 2024", "Informatika 2018 (magisterská)", "Informatika"]
+    assert unify_programmes(values) == ["Informatika"] * 4
+    english = ["Informatics 2010", "Informatics, valid until 2024", "Informatics (in English)"]
+    assert unify_programmes(english) == ["Informatics", "Informatics", "Informatics (in English)"]
+    assert unify_programmes(["Průmysl 4.0"]) == ["Průmysl 4.0"]
+
+
 def test_split_keywords():
     assert split_keywords(["alpha; beta, gamma", "Beta", "1,3-butadiene"]) == ["alpha", "beta", "gamma", "1,3-butadiene"]

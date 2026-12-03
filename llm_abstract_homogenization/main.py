@@ -8,7 +8,7 @@ from pathlib import Path
 
 from llm_abstract_homogenization.collect.client import FetchError, PoliteClient, create_http_client
 from llm_abstract_homogenization.collect.harvest import HarvestError, collect
-from llm_abstract_homogenization.preprocess.pipeline import PipelineError, preprocess
+from llm_abstract_homogenization.preprocess.pipeline import DEFAULT_REPORTS_DIR, STEPS, PipelineError, preprocess
 
 
 def _run_collect(args: argparse.Namespace) -> None:
@@ -28,7 +28,7 @@ def _parse_years(text: str) -> range:
 
 
 def _run_preprocess(args: argparse.Namespace) -> None:
-    preprocess(args.data_dir, args.years)
+    preprocess(args.data_dir, args.years, args.reports_dir, from_step=args.from_step)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -46,6 +46,15 @@ def build_parser() -> argparse.ArgumentParser:
     preprocess_parser = commands.add_parser("preprocess", parents=[common], help="build the table from the raw data")
     preprocess_parser.add_argument(
         "--years", type=_parse_years, default=range(2019, 2027), help="years of issue (default: 2019-2026)"
+    )
+    preprocess_parser.add_argument(
+        "--from-step", choices=list(STEPS), help="rerun this step and all after it, reusing the earlier results"
+    )
+    preprocess_parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=DEFAULT_REPORTS_DIR,
+        help=f"where to write the reports (default: {DEFAULT_REPORTS_DIR})",
     )
     preprocess_parser.set_defaults(run=_run_preprocess)
     return parser

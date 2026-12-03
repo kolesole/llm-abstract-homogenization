@@ -5,7 +5,6 @@ import re
 MIN_ABSTRACT_WORDS = 30
 TERMINAL_PUNCTUATION = ".!?…"
 CLOSING_MARKS = ")]}\"'”“’»"
-REPLACEMENT_CHARACTER = "�"
 METADATA_COLUMNS = ("faculty", "department", "programme", "supervisor", "reviewer")
 
 # Matched against the whole abstract, ignoring case and a final period.
@@ -55,7 +54,5 @@ def quality_flags(row: dict[str, object]) -> dict[str, bool]:
     for lang in ("cs", "en"):
         for name, value in abstract_flags(row[f"abstract_{lang}"]).items():
             flags[f"flag_{name}_abstract_{lang}"] = value
-        texts = (row[f"title_{lang}"], row[f"abstract_{lang}"])
-        flags[f"flag_corrupted_text_{lang}"] = any(REPLACEMENT_CHARACTER in text for text in texts if text)
     flags["flag_missing_metadata"] = any(not row[column] for column in METADATA_COLUMNS)
     return flags

@@ -1,24 +1,43 @@
-"""Order of the preprocessing steps: raw pages in, one table and a report out."""
+"""Runs the preprocessing steps and writes the final table.
+
+Every step reads the output of the previous one and saves its own, so the run can be repeated from any step.
+"""
 
 import json
 import logging
+import time
 from pathlib import Path
 
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
-from llm_abstract_homogenization.preprocess.duplicates import duplicate_groups, later_duplicates
-from llm_abstract_homogenization.preprocess.language import detect_languages
-from llm_abstract_homogenization.preprocess.parse import date_issued, iter_records, thesis_type, to_row
-from llm_abstract_homogenization.preprocess.quality import quality_flags
-from llm_abstract_homogenization.preprocess.report import write_report
-from llm_abstract_homogenization.preprocess.standardize import split_keywords, unify_names, unify_programmes
-from llm_abstract_homogenization.preprocess.text import normalize_text
+from llm_abstract_homogenization.preprocess.report import write_summary
+from llm_abstract_homogenization.preprocess.reporting import Rows, write_step_report
+from llm_abstract_homogenization.preprocess.steps import (
+    duplicates,
+    extract,
+    language,
+    normalize,
+    standardize,
+    validate,
+)
 
 logger = logging.getLogger(__name__)
 
-PERIODS = {"before": range(2019, 2022), "transition": range(2022, 2024), "post": range(2024, 2027)}
-LANGUAGES = ("cs", "en")
-TEXT_COLUMNS = ("department", "programme", "title_cs", "title_en", "abstract_cs", "abstract_en")
+# Execution order. Texts must be clean before they are validated, language-checked and compared.
+STEPS = {
+    "extract": extract,
+    "normalize": normalize,
+    "standardize": standardize,
+    "validate": validate,
+    "language": language,
+    "duplicates": duplicates,
+}
+DEFAULT_REPORTS_DIR = Path("reports/preprocessing")
+LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_cs", "keywords_en")
+# Names contain commas and keywords never contain a semicolon.
+LIST_SEPARATOR = "; "
 COLUMNS = (
     ["handle", "date_issued", "year", "period", "thesis_type", "faculty", "department", "programme", "language"]
     + ["supervisor", "reviewer", "supervisor_key", "reviewer_key"]
@@ -27,127 +46,24 @@ COLUMNS = (
 )
 
 
-LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_cs", "keywords_en")
-# Names contain commas and keywords never contain a semicolon.
-LIST_SEPARATOR = "; "
-
-
 class PipelineError(RuntimeError):
-    """The raw data cannot be processed."""
+    """The data cannot be processed."""
 
 
-def period_of(year: int) -> str | None:
-    """Return the study period of a year of issue.
-
-    Args:
-        year: Year of issue.
-    """
-    return next((name for name, years in PERIODS.items() if year in years), None)
-
-
-def _load_json(path: Path) -> object:
+def _load_json(path: Path, hint: str) -> dict:
     if not path.exists():
-        raise PipelineError(f"{path} is missing; run 'theses collect' first")
+        raise PipelineError(f"{path} is missing; {hint}")
     return json.loads(path.read_text("utf-8"))
 
 
-def load_rows(raw_dir: Path, years: range) -> tuple[list[dict[str, object]], dict[str, int]]:
-    """Read the theses of the wanted years.
-
-    A record harvested twice is kept once, in its newest version.
+def step_path(data_dir: Path, name: str) -> Path:
+    """Return where a step saves its output.
 
     Args:
-        raw_dir: Directory written by ``theses collect``.
-        years: Wanted years of issue.
-
-    Returns:
-        Raw rows sorted by handle and the number of records left out per reason.
+        data_dir: Data directory.
+        name: Name of the step.
     """
-    set_names = _load_json(raw_dir / "sets.json")
-    faculty_sets = set(_load_json(raw_dir / "faculties.json"))
-    latest = {}
-    skipped = dict.fromkeys(["deleted", "repeated handle", "not a thesis", "no year of issue", "other year"], 0)
-    for record in iter_records(raw_dir / "pages"):
-        previous = latest.get(record.handle)
-        if previous:
-            skipped["repeated handle"] += 1
-            if previous.datestamp > record.datestamp:
-                continue
-        latest[record.handle] = record
-
-    rows = []
-    for handle in sorted(latest):
-        record = latest[handle]
-        issued = date_issued(record)
-        if record.deleted:
-            skipped["deleted"] += 1
-        elif not thesis_type(record):
-            skipped["not a thesis"] += 1
-        elif not issued:
-            skipped["no year of issue"] += 1
-        elif issued[1] not in years:
-            skipped["other year"] += 1
-        else:
-            rows.append(to_row(record, faculty_sets, set_names))
-    return rows, skipped
-
-
-def clean_rows(rows: list[dict[str, object]]) -> None:
-    """Normalize texts, unify spellings and add the per-thesis flags, in place.
-
-    Args:
-        rows: Raw rows.
-    """
-    for row in rows:
-        for column in TEXT_COLUMNS:
-            row[column] = normalize_text(row[column])
-        for lang in LANGUAGES:
-            keywords = filter(None, map(normalize_text, row[f"keywords_{lang}"]))
-            row[f"keywords_{lang}"] = split_keywords(keywords)
-        row["language"] = row["language"].lower() if row["language"] else None
-        row["period"] = period_of(row["year"])
-
-    for column in ("supervisor", "reviewer"):
-        names, keys = unify_names([row[column] for row in rows])
-        for row, row_names, row_keys in zip(rows, names, keys, strict=True):
-            row[column], row[f"{column}_key"] = row_names, row_keys
-    for row, programme in zip(rows, unify_programmes([row["programme"] for row in rows]), strict=True):
-        row["programme"] = programme
-    for row in rows:
-        row.update(quality_flags(row))
-
-
-def add_language_columns(rows: list[dict[str, object]]) -> None:
-    """Add detected languages and the related flags, in place.
-
-    Args:
-        rows: Cleaned rows.
-    """
-    for lang in LANGUAGES:
-        usable = [None if row[f"flag_placeholder_abstract_{lang}"] else row[f"abstract_{lang}"] for row in rows]
-        for row, detected in zip(rows, detect_languages(usable), strict=True):
-            row[f"detected_lang_{lang}"] = detected
-            row[f"flag_wrong_language_{lang}"] = detected is not None and detected != lang
-    for row in rows:
-        czech, english = row["abstract_cs"], row["abstract_en"]
-        row["flag_same_text_cs_en"] = bool(czech and english and czech.casefold() == english.casefold())
-
-
-def add_duplicate_columns(rows: list[dict[str, object]]) -> None:
-    """Add duplicate groups and flags, in place.
-
-    Args:
-        rows: Cleaned rows.
-    """
-    order = [(row["date_issued"], row["handle"]) for row in rows]
-    for lang in LANGUAGES:
-        # Placeholders are all alike and would form meaningless groups.
-        groups = duplicate_groups(
-            [None if row[f"flag_placeholder_abstract_{lang}"] else row[f"abstract_{lang}"] for row in rows]
-        )
-        for row, group, later in zip(rows, groups, later_duplicates(groups, order), strict=True):
-            row[f"duplicate_group_{lang}"] = group
-            row[f"flag_duplicate_abstract_{lang}"] = later
+    return data_dir / "processed" / "steps" / f"{list(STEPS).index(name) + 1}_{name}.parquet"
 
 
 def write_csv(table: pd.DataFrame, path: Path) -> None:
@@ -161,44 +77,82 @@ def write_csv(table: pd.DataFrame, path: Path) -> None:
     table.assign(**joined).to_csv(path, index=False)
 
 
-def preprocess(data_dir: Path, years: range) -> Path:
-    """Build ``processed/theses.parquet``, its CSV copy and the quality report from the raw download.
+def _finalize(rows: Rows, data_dir: Path, reports_dir: Path, context: dict[str, object]) -> Path:
+    flags = sorted(column for column in rows[0] if column.startswith("flag_"))
+    columns = COLUMNS + flags
+    output = data_dir / "processed" / "theses.parquet"
+    table = pd.DataFrame(rows, columns=columns)
+    table = table.astype({"duplicate_group_cs": "Int64", "duplicate_group_en": "Int64"})
+    table.to_parquet(output, index=False)
+    write_csv(table, output.with_suffix(".csv"))
+    write_summary(table, context, reports_dir)
+    logger.info("Wrote %s and %s", output, reports_dir / "summary.md")
+    return output
+
+
+def preprocess(
+    data_dir: Path,
+    years: range,
+    reports_dir: Path = DEFAULT_REPORTS_DIR,
+    from_step: str | None = None,
+) -> Path:
+    """Run all steps, or the given one and all after it on the saved output of its predecessor.
+
+    The final table is removed first, so that a failed run cannot leave an outdated one behind.
 
     Args:
         data_dir: Directory with the ``raw`` download.
-        years: Years of issue to include.
+        years: Years of issue to include; a rerun from a later step keeps the years of the extraction.
+        reports_dir: Where to write the aggregated reports.
+        from_step: Name of the first step to run.
 
     Returns:
-        Path of the written table.
+        Path of the final table.
 
     Raises:
-        PipelineError: If the download is missing or unfinished, or no thesis matches.
+        PipelineError: If the input of a step is missing, or no thesis matches.
     """
     raw_dir = data_dir / "raw"
-    manifest = _load_json(raw_dir / "manifest.json")
+    manifest = _load_json(raw_dir / "manifest.json", "run 'theses collect' first")
     if not manifest.get("finished_at"):
         raise PipelineError("The download is not finished; run 'theses collect' again")
+    names = list(STEPS)
+    selected = names[names.index(from_step) if from_step else 0 :]
+    meta_path = data_dir / "processed" / "steps" / "meta.json"
 
-    logger.info("Reading raw records")
-    rows, skipped = load_rows(raw_dir, years)
-    if not rows:
-        raise PipelineError(f"No theses issued in {years.start}-{years.stop - 1}")
-    logger.info("Cleaning %d theses", len(rows))
-    clean_rows(rows)
-    logger.info("Detecting languages")
-    add_language_columns(rows)
-    logger.info("Searching duplicates")
-    add_duplicate_columns(rows)
+    rows: Rows = []
+    if selected[0] != names[0]:
+        years = range(*_load_json(meta_path, "run the 'extract' step first")["years"])
+        previous = step_path(data_dir, names[names.index(selected[0]) - 1])
+        if not previous.exists():
+            raise PipelineError(f"{previous} is missing; run the earlier steps first")
+        rows = pq.read_table(previous).to_pylist()
 
-    flags = sorted(column for column in rows[0] if column.startswith("flag_"))
-    table = pd.DataFrame(rows, columns=COLUMNS + flags)
-    table = table.astype({"duplicate_group_cs": "Int64", "duplicate_group_en": "Int64"})
+    context = {"raw_dir": raw_dir, "years": years, "manifest": manifest}
+    facts = {"snapshot": manifest["finished_at"], "years": f"{years.start}-{years.stop - 1}"}
+    output = data_dir / "processed" / "theses.parquet"
+    # Everything that is about to be rebuilt would no longer match.
+    for path in [output, output.with_suffix(".csv"), *(step_path(data_dir, name) for name in selected)]:
+        path.unlink(missing_ok=True)
+    for name in selected:
+        logger.info("Step %s", name)
+        started = time.monotonic()
+        rows_in = len(rows)
+        rows, report = STEPS[name].run(rows, context)
+        if not rows:
+            raise PipelineError(f"No theses issued in {facts['years']}")
+        step_output = step_path(data_dir, name)
+        step_output.parent.mkdir(parents=True, exist_ok=True)
+        pq.write_table(pa.Table.from_pylist(rows), step_output)
+        if name == names[0]:
+            meta_path.write_text(json.dumps({"years": [years.start, years.stop]}), "utf-8")
+        write_step_report(
+            reports_dir,
+            data_dir / "processed" / "details",
+            step_output.stem,
+            STEPS[name].TITLE,
+            report,
+            {**facts, "rows in": rows_in, "rows out": len(rows), "seconds": round(time.monotonic() - started, 1)},
+        )
 
-    output_dir = data_dir / "processed"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output = output_dir / "theses.parquet"
-    table.to_parquet(output, index=False)
-    write_csv(table, output.with_suffix(".csv"))
-    write_report(table, manifest, skipped, years, output_dir)
-    logger.info("Wrote %s and %s", output, output_dir / "report.md")
-    return output
+    return _finalize(rows, data_dir, reports_dir, facts)

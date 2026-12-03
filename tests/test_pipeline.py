@@ -6,7 +6,9 @@ import pandas as pd
 import pytest
 
 from llm_abstract_homogenization.main import main
+from llm_abstract_homogenization.preprocess import quality
 from llm_abstract_homogenization.preprocess.pipeline import PipelineError, preprocess
+from llm_abstract_homogenization.preprocess.steps import duplicates
 
 ENGLISH = "This thesis deals with the design of a new road bridge over the river and its structural assessment. " * 3
 CZECH = "Tato práce se zabývá návrhem nového silničního mostu přes řeku a jeho statickým posouzením konstrukce. " * 3
@@ -34,6 +36,7 @@ def record(handle, kind="bachelor thesis", issued="2020-05-01", datestamp="2020-
             field("dc.subject", "en", "bridge; concrete"),
             field("dc.contributor.advisor", "none", "Novák, Jan", "Novák Jan"),
             field("dc.language.iso", "none", "CZE"),
+            field("theses.degree.programme", "cs", "Informatika 2009" if handle == "10/1" else "Informatika"),
             extra,
         ]
     )
@@ -72,7 +75,8 @@ def test_preprocess_builds_table_and_report(tmp_path):
         ],
     )
 
-    table = pd.read_parquet(preprocess(tmp_path, range(2019, 2027)))
+    reports = tmp_path / "reports"
+    table = pd.read_parquet(preprocess(tmp_path, range(2019, 2027), reports))
 
     assert list(table["handle"]) == ["10/1", "10/2"]
     first, second = table.iloc[0], table.iloc[1]
@@ -88,15 +92,27 @@ def test_preprocess_builds_table_and_report(tmp_path):
     assert first["duplicate_group_en"] == second["duplicate_group_en"] == 0
     assert (first["flag_duplicate_abstract_en"], second["flag_duplicate_abstract_en"]) == (False, True)
 
-    report = (tmp_path / "processed" / "report.md").read_text("utf-8")
+    extraction = (reports / "1_extract.md").read_text("utf-8")
     for line in [
         "| repeated handle | 1 |",
         "| deleted | 1 |",
         "| not a thesis | 1 |",
         "| 2020 | bachelor | 1 | 2 | -1 |",
     ]:
-        assert line in report
-    assert (tmp_path / "processed" / "flag_counts.csv").exists()
+        assert line in extraction
+    assert "| no year | 1 | 0 | 1 |" in extraction
+    for name in ["2_normalize", "3_standardize", "4_validate", "5_language", "6_duplicates", "summary"]:
+        assert (reports / f"{name}.md").exists()
+    assert (reports / "flag_counts.csv").exists()
+    assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 6
+    assert (tmp_path / "processed" / "details" / "duplicates.csv").exists()
+    assert "author_key" not in table.columns
+    assert table["duplicate_group_cs"].dtype == "Int64"
+    assert not first["flag_has_formula_en"]
+    assert not first["flag_duplicate_record"]
+    assert first["programme"] == second["programme"] == "Informatika"
+    assert "Informatika 2009" in (tmp_path / "processed" / "details" / "programme_spellings.csv").read_text("utf-8")
+    assert str(first["duplicate_group_cs"]) == "0"
 
     exported = pd.read_csv(tmp_path / "processed" / "theses.csv", dtype={"handle": str})
     assert list(exported["handle"]) == ["10/1", "10/2"]
@@ -104,10 +120,39 @@ def test_preprocess_builds_table_and_report(tmp_path):
     assert exported["supervisor"][0] == "Novák, Jan"
 
 
+def test_rerun_from_a_step_rebuilds_everything_after_it(tmp_path, monkeypatch):
+    write_raw(tmp_path, [record("10/1"), record("10/2")])
+    reports = tmp_path / "reports"
+    with pytest.raises(PipelineError, match="extract"):
+        preprocess(tmp_path, range(2019, 2027), reports, from_step="validate")
+    output = preprocess(tmp_path, range(2019, 2027), reports)
+    assert not pd.read_parquet(output)["flag_short_abstract_en"].any()
+
+    monkeypatch.setattr(quality, "MIN_ABSTRACT_WORDS", 1000)
+    # The years of the extraction are kept.
+    assert preprocess(tmp_path, range(1990, 1991), reports, from_step="validate") == output
+    assert pd.read_parquet(output)["flag_short_abstract_en"].all()
+    assert pd.read_csv(output.with_suffix(".csv"))["flag_short_abstract_en"].all()
+
+
+def test_failed_run_leaves_no_outdated_table(tmp_path, monkeypatch):
+    write_raw(tmp_path, [record("10/1")])
+    output = preprocess(tmp_path, range(2019, 2027), tmp_path / "reports")
+
+    def fail(rows, context):
+        raise RuntimeError("broken step")
+
+    monkeypatch.setattr(duplicates, "run", fail)
+    with pytest.raises(RuntimeError):
+        preprocess(tmp_path, range(2019, 2027), tmp_path / "reports", from_step="language")
+    assert not output.exists()
+    assert not output.with_suffix(".csv").exists()
+
+
 def test_preprocess_refuses_unfinished_download(tmp_path):
     write_raw(tmp_path, [record("10/1")], finished=None)
     with pytest.raises(PipelineError, match="not finished"):
-        preprocess(tmp_path, range(2019, 2027))
+        preprocess(tmp_path, range(2019, 2027), tmp_path / "reports")
 
 
 def test_cli_reports_missing_download(tmp_path, capsys):

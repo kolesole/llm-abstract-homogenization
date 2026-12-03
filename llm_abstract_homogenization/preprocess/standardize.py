@@ -14,6 +14,10 @@ _TITLES = re.compile(
 _NOT_A_PERSON = re.compile(r"\b(?:supervisor|opponent|reviewer|referee)\b", re.IGNORECASE)
 # A comma followed by a space separates keywords; "1,3-butadiene" stays whole.
 _KEYWORD_SEPARATOR = re.compile(r";|,\s")
+# Versions of one curriculum, such as "Informatika 2009" or "Informatics, valid until 2024".
+_PROGRAMME_VERSION = re.compile(
+    r"(?:,?\s+(?:platnost do|valid until))?\s+(?:19|20)\d\d(?:\s*\((?:bakalářská|magisterská)\))?$"
+)
 _PROGRAMME_NOISE = re.compile(r"[\s\-‐-―]+")
 
 
@@ -98,11 +102,11 @@ def unify_names(columns: list[list[str]]) -> tuple[list[list[str]], list[list[st
 
 
 def unify_programmes(programmes: list[str | None]) -> list[str | None]:
-    """Unify the spellings of study programmes.
+    """Unify the spellings and curriculum versions of study programmes.
 
     Args:
         programmes: Raw programme of every thesis.
     """
-    cleaned = [" ".join(p.split()) if p else None for p in programmes]
+    cleaned = [_PROGRAMME_VERSION.sub("", " ".join(p.split())) if p else None for p in programmes]
     canonical = canonical_spellings((programme_key(p), p) for p in cleaned if p)
     return [canonical[programme_key(p)] if p else None for p in cleaned]

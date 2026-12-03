@@ -41,6 +41,15 @@ def has_formula(text: str | None) -> bool:
     return bool(text) and _FORMULA.search(text) is not None
 
 
+def remove_formulas(text: str) -> str:
+    """Replace every LaTeX formula with a space.
+
+    Args:
+        text: Normalized text.
+    """
+    return _FORMULA.sub(" ", text)
+
+
 def _outside_formulas(text: str, transform: Callable[[str], str]) -> str:
     """Apply ``transform`` to the text while leaving every formula untouched."""
     formulas: list[str] = []

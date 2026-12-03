@@ -104,10 +104,14 @@ def test_preprocess_builds_table_and_report(tmp_path):
     for name in ["2_normalize", "3_standardize", "4_validate", "5_language", "6_duplicates", "summary"]:
         assert (reports / f"{name}.md").exists()
     assert (reports / "flag_counts.csv").exists()
-    assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 6
+    assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 7
     assert (tmp_path / "processed" / "details" / "duplicates.csv").exists()
     assert "author_key" not in table.columns
     assert table["duplicate_group_en"].dtype == "Int64"
+    assert (first["en_n_words"], first["en_n_sentences"]) == (len(ENGLISH.split()), 3)
+    assert table["en_n_words"].dtype == "Int64"
+    assert 0 < first["en_mattr50"] < 1
+    assert (reports / "7_features.md").exists()
     # Czech texts are in the raw record but not part of the dataset.
     assert not [column for column in table.columns if column.endswith(("_cs", "_cs_en"))]
     assert not first["flag_has_formula_en"]
@@ -128,6 +132,7 @@ def test_thesis_without_english_abstract_is_kept_and_flagged(tmp_path):
 
     assert list(table["handle"]) == ["10/1"]
     assert table["flag_missing_abstract_en"][0]
+    assert table[["en_n_words", "en_mattr50", "en_entropy"]].isna().all(axis=None)
 
 
 def test_rerun_from_a_step_rebuilds_everything_after_it(tmp_path, monkeypatch):

@@ -18,13 +18,22 @@ keywords = []
 dependencies = [
     "ipykernel>=7.1.0",
     "jupyter>=1.0.0",
-    "ipywidgets>=8.1.0"
+    "ipywidgets>=8.1.0",
+    "httpx>=0.28",
+    "pandas>=2.2",
+    "pyarrow>=18",
+    "lingua-language-detector>=2.0",
+    "datasketch>=1.6",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "pytest>=8",
     "ruff>=0.14.10",
 ]
+
+[project.scripts]
+theses = "llm_abstract_homogenization.main:main"
 
 [project.urls]
 Repository = "https://github.com/kolesole/llm-abstract-homogenization"
@@ -52,3 +61,7 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
+"tests/*" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -45,7 +45,13 @@ def test_changes_are_named():
     assert repair_with_changes("im-\nages.Then", VOCABULARY)[1] == ["broken words", "missing space after period"]
 
 
-def test_glued_words():
-    vocabulary = build_vocabulary(["the requirements analyzes for " * 100 + "electrocardiographic"])
-    assert has_glued_words("It analyzestherequirementsfor the app.", vocabulary)
-    assert not has_glued_words("An electrocardiographic signal.", vocabulary)
+@pytest.mark.parametrize(
+    "word", ["datasetsthe", "scanare", "cooperationparticularly", "analyzestherequirementsfor", "trajectoryfollowing"]
+)
+def test_glued_words(word):
+    assert has_glued_words(f"The {word} here.", build_vocabulary([word]))
+
+
+@pytest.mark.parametrize("word", ["electrocardiographic", "multicamera", "pushbroom", "underprediction", "navigation"])
+def test_correct_words_are_not_glued(word):
+    assert not has_glued_words(f"The {word} here.", build_vocabulary([word]))

@@ -6,6 +6,9 @@ Only damage from copying and uploading is repaired. Typos, grammar and wording a
 import re
 from collections import Counter
 from collections.abc import Iterable
+from functools import cache
+
+from wordfreq import zipf_frequency
 
 _WORD = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")
 # A word cut at the end of a line ("im-\nages") or already joined with a space ("im- ages").
@@ -23,10 +26,26 @@ _HEADING = re.compile(
 _KEYWORD_TAIL = re.compile(r"\s*(?:The )?(?:Keywords|KEYWORDS|Key words|Key word|key words)\s*:.*$", re.DOTALL)
 _LATEX = (("\\,", " "), ("---", "—"), (" -- ", " – "), ("``", "“"))
 _LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"})
-# Words glued together are searched only among long words that occur once.
-GLUED_MIN_LETTERS = 15
-PART_MIN_LETTERS = 3
-PART_MIN_COUNT = 100
+# A lost dash or space leaves two words as one. Such a word is mostly joined to one of these.
+_CONNECTORS = frozenset(
+    [
+        *("the", "and", "are", "its", "was", "were", "this", "that", "these", "which", "with", "for", "from", "such"),
+        *("but", "yet", "both", "particularly", "specifically", "especially", "including", "ranging", "namely"),
+        *("whether", "rather", "considering", "offering", "creating", "enabling", "ensuring", "highlighting"),
+        *("emphasizing", "employing", "featuring", "reflecting", "making", "allowing", "providing", "benefiting"),
+    ]
+)
+# Prefixes form correct words such as "multicamera" or "underprediction".
+_PREFIXES = frozenset(
+    [
+        *("anti", "auto", "back", "down", "electro", "hydro", "inter", "intra", "macro", "micro", "mini", "multi"),
+        *("neuro", "non", "over", "photo", "post", "psycho", "quasi", "radio", "self", "semi", "sub", "super"),
+        *("trans", "under"),
+    ]
+)
+_CANDIDATE = re.compile(r"(?<![\w./@\-])[A-Za-z][a-z]{5,}(?![\w/@\-]|\.\w)")
+# Without a connector only very long words are trusted.
+LONG_GLUED_LETTERS = 15
 
 
 def build_vocabulary(texts: Iterable[str | None]) -> Counter:
@@ -123,27 +142,47 @@ def repair_with_changes(text: str | None, vocabulary: Counter, title: bool = Fal
     return text, changed
 
 
-def _splits_into_words(word: str, vocabulary: Counter) -> bool:
-    reachable = [True] + [False] * len(word)
-    for end in range(PART_MIN_LETTERS, len(word) + 1):
-        reachable[end] = any(
-            reachable[start] and vocabulary[word[start:end]] >= PART_MIN_COUNT
-            for start in range(end - PART_MIN_LETTERS + 1)
-        )
-    return reachable[-1]
+@cache
+def _is_word(part: str) -> bool:
+    # Zipf frequency is the base 10 logarithm of occurrences per billion words of general English.
+    needed = {3: 5.0, 4: 4.0}.get(len(part), 3.0)
+    return len(part) >= 3 and (part in _CONNECTORS or zipf_frequency(part, "en") >= needed)
+
+
+@cache
+def _splits(word: str) -> tuple[tuple[str, ...], ...]:
+    """All ways to write ``word`` as common English words."""
+    found = [(word,)] if _is_word(word) else []
+    for cut in range(3, len(word) - 2):
+        if _is_word(word[:cut]):
+            found += [(word[:cut], *rest) for rest in _splits(word[cut:])]
+    return tuple(found)
+
+
+def is_glued(word: str, vocabulary: Counter) -> bool:
+    """Tell whether a lower-case word is probably several words written together.
+
+    Args:
+        word: Word of at least six letters.
+        vocabulary: Result of :func:`build_vocabulary`.
+    """
+    if vocabulary[word] > 2 or zipf_frequency(word, "en") > 0:
+        return False
+    return any(
+        len(parts) > 1
+        and parts[0] not in _PREFIXES
+        and (len(word) >= LONG_GLUED_LETTERS or not _CONNECTORS.isdisjoint(parts))
+        for parts in _splits(word)
+    )
 
 
 def has_glued_words(text: str | None, vocabulary: Counter) -> bool:
-    """Tell whether a text probably contains words written together, such as "analyzestherequirements".
+    """Tell whether a text probably contains words written together, such as "datasetsthe".
 
-    Such words cannot be separated reliably, so the thesis is only marked.
+    Such words cannot be separated reliably, so the thesis is only marked. Not all of them can be found.
 
     Args:
         text: Normalized text.
         vocabulary: Result of :func:`build_vocabulary`.
     """
-    for word in re.findall(r"(?<![\w./@-])[A-Za-z][a-z]+(?![\w/@-])", text or ""):
-        lower = word.casefold()
-        if len(lower) >= GLUED_MIN_LETTERS and vocabulary[lower] <= 1 and _splits_into_words(lower, vocabulary):
-            return True
-    return False
+    return any(is_glued(word.casefold(), vocabulary) for word in _CANDIDATE.findall(text or ""))

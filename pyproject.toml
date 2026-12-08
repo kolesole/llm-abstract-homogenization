@@ -24,6 +24,7 @@ dependencies = [
     "pyarrow>=18",
     "lingua-language-detector>=2.0",
     "datasketch>=1.6",
+    "wordfreq>=3.1.1",
 ]
 
 [project.optional-dependencies]

@@ -41,7 +41,8 @@ data/
 Open [preprocessed_dataset.ipynb](preprocessed_dataset.ipynb) in VS Code, choose the `.venv` kernel and press
 **Run All**. It takes about a minute.
 
-The check passed if **no cell stops with an error**. Section 6 holds the checks, section 3 describes every column.
+The check passed if **no cell stops with an error**. The first check (6.0) tells whether you have the same version
+of the files as the team. Section 6 holds the checks, section 3 describes every column.
 
 Tests of the code:
 
@@ -73,6 +74,9 @@ Only if you want to check the processing itself. It takes about 15 minutes.
 uv run theses preprocess
 uv run theses embed
 ```
+
+After a rebuild, check 6.0 may fail because the new files differ in their bytes. That is expected. Only when the
+team agrees on a new version, run `uv run theses manifest` and commit the manifest.
 
 SPECTER2 is not built by these commands. It needs a GPU: run [collect_emb_colab.ipynb](collect_emb_colab.ipynb) in
 Google Colab. You only need this if the set of analyzed theses or their texts changed.

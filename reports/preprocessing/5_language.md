@@ -2,20 +2,20 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-03T22:52:07+00:00 |
+| run at | 2026-12-08T18:30:39+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 31120 |
 | rows out | 31120 |
-| seconds | 6.4 |
+| seconds | 14.0 |
 | languages the detector can choose | cs, de, en, es, fr, ru, sk |
 
 ## Detected language of the English abstract
 
 | detected | theses |
 | --- | --- |
-| en | 30961 |
-| (none) | 93 |
+| en | 30959 |
+| (none) | 95 |
 | cs | 50 |
 | de | 7 |
 | sk | 5 |
@@ -26,6 +26,6 @@
 
 |  | before | transition | post | all |
 | --- | --- | --- | --- | --- |
-| flag_wrong_language_en | 22 (0.2%) | 15 (0.2%) | 29 (0.2%) | 66 (0.2%) |
+| flag_wrong_language_en | 13 (0.1%) | 10 (0.1%) | 25 (0.2%) | 48 (0.2%) |
 
-Per-thesis details (66 rows): `data/processed/details/wrong_language.csv`
+Per-thesis details (48 rows): `data/processed/details/wrong_language.csv`

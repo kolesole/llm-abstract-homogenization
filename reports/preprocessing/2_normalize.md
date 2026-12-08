@@ -2,15 +2,29 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-03T22:51:57+00:00 |
+| run at | 2026-12-08T18:30:13+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 31120 |
 | rows out | 31120 |
-| seconds | 8.5 |
-| values changed by anything | 9049 |
+| seconds | 37.6 |
+| values changed by anything | 9045 |
 | theses with unrecoverable characters (U+FFFD) | 0 |
 | abstracts with LaTeX formulas, which are kept as written | 64 |
+| abstracts with words written together | 297 |
+
+## Titles and abstracts repaired, per period
+
+| repair | before | transition | post | outside |
+| --- | --- | --- | --- | --- |
+| translator footer | 0 | 2 | 6 | 0 |
+| heading 'Abstract' | 48 | 10 | 15 | 0 |
+| keyword list at the end | 9 | 3 | 2 | 0 |
+| broken words | 46 | 55 | 202 | 0 |
+| missing space after period | 140 | 47 | 60 | 0 |
+| LaTeX punctuation | 52 | 32 | 39 | 0 |
+| ligatures | 19 | 5 | 2 | 0 |
+| lookalike letters | 3 | 0 | 2 | 0 |
 
 ## Values changed, per kind of change and column
 
@@ -22,8 +36,8 @@
 | corrupted characters | 0 | 4 | 0 | 0 | 0 |
 | control characters | 1 | 74 | 0 | 0 | 0 |
 | Unicode composition (NFC) | 0 | 7 | 0 | 0 | 0 |
-| line breaks | 0 | 3654 | 0 | 0 | 0 |
-| redundant whitespace | 530 | 1648 | 0 | 0 | 453 |
+| line breaks | 0 | 3651 | 0 | 0 | 0 |
+| redundant whitespace | 530 | 1647 | 0 | 0 | 453 |
 
 ## Values left empty after cleaning
 
@@ -35,4 +49,4 @@
 | programme | 0 |
 | keywords_en | 0 |
 
-Per-thesis details (72 rows): `data/processed/details/normalization_examples.csv`
+Per-thesis details (199 rows): `data/processed/details/normalization_examples.csv`

@@ -2,12 +2,12 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-03T22:51:48+00:00 |
+| run at | 2026-12-08T18:29:35+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 0 |
 | rows out | 31120 |
-| seconds | 69.2 |
+| seconds | 60.2 |
 | records read | 69361 |
 | theses of all years | 61913 |
 | theses extracted | 31120 |

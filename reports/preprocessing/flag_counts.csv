@@ -37,10 +37,10 @@ flag_duplicate_abstract_en,Fakulta dopravní,post,8,519,0.0154
 flag_duplicate_abstract_en,Fakulta dopravní,transition,5,477,0.0105
 flag_duplicate_abstract_en,Fakulta elektrotechnická,before,17,1833,0.0093
 flag_duplicate_abstract_en,Fakulta elektrotechnická,post,19,2201,0.0086
-flag_duplicate_abstract_en,Fakulta elektrotechnická,transition,12,1234,0.0097
+flag_duplicate_abstract_en,Fakulta elektrotechnická,transition,13,1234,0.0105
 flag_duplicate_abstract_en,Fakulta informačních technologií,before,8,1154,0.0069
-flag_duplicate_abstract_en,Fakulta informačních technologií,post,17,1452,0.0117
-flag_duplicate_abstract_en,Fakulta informačních technologií,transition,8,783,0.0102
+flag_duplicate_abstract_en,Fakulta informačních technologií,post,16,1452,0.011
+flag_duplicate_abstract_en,Fakulta informačních technologií,transition,9,783,0.0115
 flag_duplicate_abstract_en,Fakulta jaderná a fyzikálně inženýrská,before,0,432,0.0
 flag_duplicate_abstract_en,Fakulta jaderná a fyzikálně inženýrská,post,5,624,0.008
 flag_duplicate_abstract_en,Fakulta jaderná a fyzikálně inženýrská,transition,3,330,0.0091
@@ -80,6 +80,33 @@ flag_duplicate_record,Fakulta strojní,transition,5,1018,0.0049
 flag_duplicate_record,Masarykův ústav vyšších studií,before,6,775,0.0077
 flag_duplicate_record,Masarykův ústav vyšších studií,post,8,592,0.0135
 flag_duplicate_record,Masarykův ústav vyšších studií,transition,4,496,0.0081
+flag_glued_words_en,Fakulta architektury,before,0,1125,0.0
+flag_glued_words_en,Fakulta architektury,post,46,1512,0.0304
+flag_glued_words_en,Fakulta architektury,transition,3,804,0.0037
+flag_glued_words_en,Fakulta biomedicínského inženýrství,before,8,1140,0.007
+flag_glued_words_en,Fakulta biomedicínského inženýrství,post,25,1552,0.0161
+flag_glued_words_en,Fakulta biomedicínského inženýrství,transition,3,910,0.0033
+flag_glued_words_en,Fakulta dopravní,before,2,730,0.0027
+flag_glued_words_en,Fakulta dopravní,post,10,519,0.0193
+flag_glued_words_en,Fakulta dopravní,transition,0,477,0.0
+flag_glued_words_en,Fakulta elektrotechnická,before,14,1833,0.0076
+flag_glued_words_en,Fakulta elektrotechnická,post,47,2201,0.0214
+flag_glued_words_en,Fakulta elektrotechnická,transition,3,1234,0.0024
+flag_glued_words_en,Fakulta informačních technologií,before,13,1154,0.0113
+flag_glued_words_en,Fakulta informačních technologií,post,19,1452,0.0131
+flag_glued_words_en,Fakulta informačních technologií,transition,5,783,0.0064
+flag_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,before,8,432,0.0185
+flag_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,post,6,624,0.0096
+flag_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,transition,1,330,0.003
+flag_glued_words_en,Fakulta stavební,before,9,2566,0.0035
+flag_glued_words_en,Fakulta stavební,post,34,2322,0.0146
+flag_glued_words_en,Fakulta stavební,transition,5,1452,0.0034
+flag_glued_words_en,Fakulta strojní,before,8,1922,0.0042
+flag_glued_words_en,Fakulta strojní,post,9,1165,0.0077
+flag_glued_words_en,Fakulta strojní,transition,2,1018,0.002
+flag_glued_words_en,Masarykův ústav vyšších studií,before,3,775,0.0039
+flag_glued_words_en,Masarykův ústav vyšších studií,post,11,592,0.0186
+flag_glued_words_en,Masarykův ústav vyšších studií,transition,3,496,0.006
 flag_has_formula_en,Fakulta architektury,before,0,1125,0.0
 flag_has_formula_en,Fakulta architektury,post,0,1512,0.0
 flag_has_formula_en,Fakulta architektury,transition,0,804,0.0
@@ -107,6 +134,60 @@ flag_has_formula_en,Fakulta strojní,transition,1,1018,0.001
 flag_has_formula_en,Masarykův ústav vyšších studií,before,0,775,0.0
 flag_has_formula_en,Masarykův ústav vyšších studií,post,0,592,0.0
 flag_has_formula_en,Masarykův ústav vyšších studií,transition,0,496,0.0
+flag_heavily_glued_words_en,Fakulta architektury,before,0,1125,0.0
+flag_heavily_glued_words_en,Fakulta architektury,post,2,1512,0.0013
+flag_heavily_glued_words_en,Fakulta architektury,transition,0,804,0.0
+flag_heavily_glued_words_en,Fakulta biomedicínského inženýrství,before,0,1140,0.0
+flag_heavily_glued_words_en,Fakulta biomedicínského inženýrství,post,1,1552,0.0006
+flag_heavily_glued_words_en,Fakulta biomedicínského inženýrství,transition,0,910,0.0
+flag_heavily_glued_words_en,Fakulta dopravní,before,0,730,0.0
+flag_heavily_glued_words_en,Fakulta dopravní,post,0,519,0.0
+flag_heavily_glued_words_en,Fakulta dopravní,transition,0,477,0.0
+flag_heavily_glued_words_en,Fakulta elektrotechnická,before,7,1833,0.0038
+flag_heavily_glued_words_en,Fakulta elektrotechnická,post,2,2201,0.0009
+flag_heavily_glued_words_en,Fakulta elektrotechnická,transition,1,1234,0.0008
+flag_heavily_glued_words_en,Fakulta informačních technologií,before,5,1154,0.0043
+flag_heavily_glued_words_en,Fakulta informačních technologií,post,1,1452,0.0007
+flag_heavily_glued_words_en,Fakulta informačních technologií,transition,0,783,0.0
+flag_heavily_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,before,1,432,0.0023
+flag_heavily_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
+flag_heavily_glued_words_en,Fakulta jaderná a fyzikálně inženýrská,transition,0,330,0.0
+flag_heavily_glued_words_en,Fakulta stavební,before,2,2566,0.0008
+flag_heavily_glued_words_en,Fakulta stavební,post,0,2322,0.0
+flag_heavily_glued_words_en,Fakulta stavební,transition,0,1452,0.0
+flag_heavily_glued_words_en,Fakulta strojní,before,0,1922,0.0
+flag_heavily_glued_words_en,Fakulta strojní,post,0,1165,0.0
+flag_heavily_glued_words_en,Fakulta strojní,transition,0,1018,0.0
+flag_heavily_glued_words_en,Masarykův ústav vyšších studií,before,1,775,0.0013
+flag_heavily_glued_words_en,Masarykův ústav vyšších studií,post,0,592,0.0
+flag_heavily_glued_words_en,Masarykův ústav vyšších studií,transition,0,496,0.0
+flag_lookalike_letters_en,Fakulta architektury,before,1,1125,0.0009
+flag_lookalike_letters_en,Fakulta architektury,post,0,1512,0.0
+flag_lookalike_letters_en,Fakulta architektury,transition,0,804,0.0
+flag_lookalike_letters_en,Fakulta biomedicínského inženýrství,before,0,1140,0.0
+flag_lookalike_letters_en,Fakulta biomedicínského inženýrství,post,1,1552,0.0006
+flag_lookalike_letters_en,Fakulta biomedicínského inženýrství,transition,0,910,0.0
+flag_lookalike_letters_en,Fakulta dopravní,before,0,730,0.0
+flag_lookalike_letters_en,Fakulta dopravní,post,0,519,0.0
+flag_lookalike_letters_en,Fakulta dopravní,transition,0,477,0.0
+flag_lookalike_letters_en,Fakulta elektrotechnická,before,0,1833,0.0
+flag_lookalike_letters_en,Fakulta elektrotechnická,post,1,2201,0.0005
+flag_lookalike_letters_en,Fakulta elektrotechnická,transition,0,1234,0.0
+flag_lookalike_letters_en,Fakulta informačních technologií,before,0,1154,0.0
+flag_lookalike_letters_en,Fakulta informačních technologií,post,0,1452,0.0
+flag_lookalike_letters_en,Fakulta informačních technologií,transition,0,783,0.0
+flag_lookalike_letters_en,Fakulta jaderná a fyzikálně inženýrská,before,1,432,0.0023
+flag_lookalike_letters_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
+flag_lookalike_letters_en,Fakulta jaderná a fyzikálně inženýrská,transition,0,330,0.0
+flag_lookalike_letters_en,Fakulta stavební,before,1,2566,0.0004
+flag_lookalike_letters_en,Fakulta stavební,post,0,2322,0.0
+flag_lookalike_letters_en,Fakulta stavební,transition,0,1452,0.0
+flag_lookalike_letters_en,Fakulta strojní,before,0,1922,0.0
+flag_lookalike_letters_en,Fakulta strojní,post,0,1165,0.0
+flag_lookalike_letters_en,Fakulta strojní,transition,0,1018,0.0
+flag_lookalike_letters_en,Masarykův ústav vyšších studií,before,0,775,0.0
+flag_lookalike_letters_en,Masarykův ústav vyšších studií,post,0,592,0.0
+flag_lookalike_letters_en,Masarykův ústav vyšších studií,transition,0,496,0.0
 flag_missing_abstract_en,Fakulta architektury,before,0,1125,0.0
 flag_missing_abstract_en,Fakulta architektury,post,0,1512,0.0
 flag_missing_abstract_en,Fakulta architektury,transition,1,804,0.0012
@@ -174,7 +255,7 @@ flag_placeholder_abstract_en,Fakulta elektrotechnická,before,0,1833,0.0
 flag_placeholder_abstract_en,Fakulta elektrotechnická,post,0,2201,0.0
 flag_placeholder_abstract_en,Fakulta elektrotechnická,transition,0,1234,0.0
 flag_placeholder_abstract_en,Fakulta informačních technologií,before,2,1154,0.0017
-flag_placeholder_abstract_en,Fakulta informačních technologií,post,0,1452,0.0
+flag_placeholder_abstract_en,Fakulta informačních technologií,post,2,1452,0.0014
 flag_placeholder_abstract_en,Fakulta informačních technologií,transition,0,783,0.0
 flag_placeholder_abstract_en,Fakulta jaderná a fyzikálně inženýrská,before,1,432,0.0023
 flag_placeholder_abstract_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
@@ -215,40 +296,94 @@ flag_short_abstract_en,Fakulta strojní,transition,26,1018,0.0255
 flag_short_abstract_en,Masarykův ústav vyšších studií,before,2,775,0.0026
 flag_short_abstract_en,Masarykův ústav vyšších studií,post,1,592,0.0017
 flag_short_abstract_en,Masarykův ústav vyšších studií,transition,2,496,0.004
-flag_truncated_abstract_en,Fakulta architektury,before,41,1125,0.0364
-flag_truncated_abstract_en,Fakulta architektury,post,46,1512,0.0304
-flag_truncated_abstract_en,Fakulta architektury,transition,31,804,0.0386
-flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,before,23,1140,0.0202
-flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,post,22,1552,0.0142
-flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,transition,14,910,0.0154
-flag_truncated_abstract_en,Fakulta dopravní,before,12,730,0.0164
-flag_truncated_abstract_en,Fakulta dopravní,post,7,519,0.0135
-flag_truncated_abstract_en,Fakulta dopravní,transition,9,477,0.0189
-flag_truncated_abstract_en,Fakulta elektrotechnická,before,11,1833,0.006
-flag_truncated_abstract_en,Fakulta elektrotechnická,post,31,2201,0.0141
-flag_truncated_abstract_en,Fakulta elektrotechnická,transition,16,1234,0.013
-flag_truncated_abstract_en,Fakulta informačních technologií,before,9,1154,0.0078
-flag_truncated_abstract_en,Fakulta informačních technologií,post,20,1452,0.0138
-flag_truncated_abstract_en,Fakulta informačních technologií,transition,11,783,0.014
-flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,before,20,432,0.0463
-flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,post,7,624,0.0112
-flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,transition,6,330,0.0182
-flag_truncated_abstract_en,Fakulta stavební,before,37,2566,0.0144
-flag_truncated_abstract_en,Fakulta stavební,post,31,2322,0.0134
-flag_truncated_abstract_en,Fakulta stavební,transition,27,1452,0.0186
-flag_truncated_abstract_en,Fakulta strojní,before,67,1922,0.0349
-flag_truncated_abstract_en,Fakulta strojní,post,28,1165,0.024
-flag_truncated_abstract_en,Fakulta strojní,transition,25,1018,0.0246
-flag_truncated_abstract_en,Masarykův ústav vyšších studií,before,13,775,0.0168
-flag_truncated_abstract_en,Masarykův ústav vyšších studií,post,13,592,0.022
-flag_truncated_abstract_en,Masarykův ústav vyšších studií,transition,8,496,0.0161
-flag_wrong_language_en,Fakulta architektury,before,8,1125,0.0071
-flag_wrong_language_en,Fakulta architektury,post,6,1512,0.004
-flag_wrong_language_en,Fakulta architektury,transition,8,804,0.01
+flag_title_only_abstract_en,Fakulta architektury,before,0,1125,0.0
+flag_title_only_abstract_en,Fakulta architektury,post,0,1512,0.0
+flag_title_only_abstract_en,Fakulta architektury,transition,0,804,0.0
+flag_title_only_abstract_en,Fakulta biomedicínského inženýrství,before,1,1140,0.0009
+flag_title_only_abstract_en,Fakulta biomedicínského inženýrství,post,0,1552,0.0
+flag_title_only_abstract_en,Fakulta biomedicínského inženýrství,transition,1,910,0.0011
+flag_title_only_abstract_en,Fakulta dopravní,before,0,730,0.0
+flag_title_only_abstract_en,Fakulta dopravní,post,0,519,0.0
+flag_title_only_abstract_en,Fakulta dopravní,transition,0,477,0.0
+flag_title_only_abstract_en,Fakulta elektrotechnická,before,0,1833,0.0
+flag_title_only_abstract_en,Fakulta elektrotechnická,post,0,2201,0.0
+flag_title_only_abstract_en,Fakulta elektrotechnická,transition,0,1234,0.0
+flag_title_only_abstract_en,Fakulta informačních technologií,before,0,1154,0.0
+flag_title_only_abstract_en,Fakulta informačních technologií,post,0,1452,0.0
+flag_title_only_abstract_en,Fakulta informačních technologií,transition,0,783,0.0
+flag_title_only_abstract_en,Fakulta jaderná a fyzikálně inženýrská,before,1,432,0.0023
+flag_title_only_abstract_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
+flag_title_only_abstract_en,Fakulta jaderná a fyzikálně inženýrská,transition,0,330,0.0
+flag_title_only_abstract_en,Fakulta stavební,before,0,2566,0.0
+flag_title_only_abstract_en,Fakulta stavební,post,0,2322,0.0
+flag_title_only_abstract_en,Fakulta stavební,transition,0,1452,0.0
+flag_title_only_abstract_en,Fakulta strojní,before,37,1922,0.0193
+flag_title_only_abstract_en,Fakulta strojní,post,9,1165,0.0077
+flag_title_only_abstract_en,Fakulta strojní,transition,6,1018,0.0059
+flag_title_only_abstract_en,Masarykův ústav vyšších studií,before,0,775,0.0
+flag_title_only_abstract_en,Masarykův ústav vyšších studií,post,0,592,0.0
+flag_title_only_abstract_en,Masarykův ústav vyšších studií,transition,0,496,0.0
+flag_translator_footer_en,Fakulta architektury,before,0,1125,0.0
+flag_translator_footer_en,Fakulta architektury,post,4,1512,0.0026
+flag_translator_footer_en,Fakulta architektury,transition,1,804,0.0012
+flag_translator_footer_en,Fakulta biomedicínského inženýrství,before,0,1140,0.0
+flag_translator_footer_en,Fakulta biomedicínského inženýrství,post,0,1552,0.0
+flag_translator_footer_en,Fakulta biomedicínského inženýrství,transition,0,910,0.0
+flag_translator_footer_en,Fakulta dopravní,before,0,730,0.0
+flag_translator_footer_en,Fakulta dopravní,post,0,519,0.0
+flag_translator_footer_en,Fakulta dopravní,transition,0,477,0.0
+flag_translator_footer_en,Fakulta elektrotechnická,before,0,1833,0.0
+flag_translator_footer_en,Fakulta elektrotechnická,post,0,2201,0.0
+flag_translator_footer_en,Fakulta elektrotechnická,transition,0,1234,0.0
+flag_translator_footer_en,Fakulta informačních technologií,before,0,1154,0.0
+flag_translator_footer_en,Fakulta informačních technologií,post,0,1452,0.0
+flag_translator_footer_en,Fakulta informačních technologií,transition,1,783,0.0013
+flag_translator_footer_en,Fakulta jaderná a fyzikálně inženýrská,before,0,432,0.0
+flag_translator_footer_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
+flag_translator_footer_en,Fakulta jaderná a fyzikálně inženýrská,transition,0,330,0.0
+flag_translator_footer_en,Fakulta stavební,before,0,2566,0.0
+flag_translator_footer_en,Fakulta stavební,post,1,2322,0.0004
+flag_translator_footer_en,Fakulta stavební,transition,0,1452,0.0
+flag_translator_footer_en,Fakulta strojní,before,0,1922,0.0
+flag_translator_footer_en,Fakulta strojní,post,1,1165,0.0009
+flag_translator_footer_en,Fakulta strojní,transition,0,1018,0.0
+flag_translator_footer_en,Masarykův ústav vyšších studií,before,0,775,0.0
+flag_translator_footer_en,Masarykův ústav vyšších studií,post,0,592,0.0
+flag_translator_footer_en,Masarykův ústav vyšších studií,transition,0,496,0.0
+flag_truncated_abstract_en,Fakulta architektury,before,3,1125,0.0027
+flag_truncated_abstract_en,Fakulta architektury,post,1,1512,0.0007
+flag_truncated_abstract_en,Fakulta architektury,transition,1,804,0.0012
+flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,before,4,1140,0.0035
+flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,post,7,1552,0.0045
+flag_truncated_abstract_en,Fakulta biomedicínského inženýrství,transition,0,910,0.0
+flag_truncated_abstract_en,Fakulta dopravní,before,0,730,0.0
+flag_truncated_abstract_en,Fakulta dopravní,post,1,519,0.0019
+flag_truncated_abstract_en,Fakulta dopravní,transition,0,477,0.0
+flag_truncated_abstract_en,Fakulta elektrotechnická,before,0,1833,0.0
+flag_truncated_abstract_en,Fakulta elektrotechnická,post,3,2201,0.0014
+flag_truncated_abstract_en,Fakulta elektrotechnická,transition,2,1234,0.0016
+flag_truncated_abstract_en,Fakulta informačních technologií,before,0,1154,0.0
+flag_truncated_abstract_en,Fakulta informačních technologií,post,0,1452,0.0
+flag_truncated_abstract_en,Fakulta informačních technologií,transition,0,783,0.0
+flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,before,8,432,0.0185
+flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,post,0,624,0.0
+flag_truncated_abstract_en,Fakulta jaderná a fyzikálně inženýrská,transition,1,330,0.003
+flag_truncated_abstract_en,Fakulta stavební,before,2,2566,0.0008
+flag_truncated_abstract_en,Fakulta stavební,post,0,2322,0.0
+flag_truncated_abstract_en,Fakulta stavební,transition,2,1452,0.0014
+flag_truncated_abstract_en,Fakulta strojní,before,0,1922,0.0
+flag_truncated_abstract_en,Fakulta strojní,post,2,1165,0.0017
+flag_truncated_abstract_en,Fakulta strojní,transition,1,1018,0.001
+flag_truncated_abstract_en,Masarykův ústav vyšších studií,before,1,775,0.0013
+flag_truncated_abstract_en,Masarykův ústav vyšších studií,post,0,592,0.0
+flag_truncated_abstract_en,Masarykův ústav vyšších studií,transition,1,496,0.002
+flag_wrong_language_en,Fakulta architektury,before,1,1125,0.0009
+flag_wrong_language_en,Fakulta architektury,post,3,1512,0.002
+flag_wrong_language_en,Fakulta architektury,transition,3,804,0.0037
 flag_wrong_language_en,Fakulta biomedicínského inženýrství,before,1,1140,0.0009
 flag_wrong_language_en,Fakulta biomedicínského inženýrství,post,1,1552,0.0006
 flag_wrong_language_en,Fakulta biomedicínského inženýrství,transition,0,910,0.0
-flag_wrong_language_en,Fakulta dopravní,before,2,730,0.0027
+flag_wrong_language_en,Fakulta dopravní,before,0,730,0.0
 flag_wrong_language_en,Fakulta dopravní,post,0,519,0.0
 flag_wrong_language_en,Fakulta dopravní,transition,0,477,0.0
 flag_wrong_language_en,Fakulta elektrotechnická,before,4,1833,0.0022
@@ -261,7 +396,7 @@ flag_wrong_language_en,Fakulta jaderná a fyzikálně inženýrská,before,1,432
 flag_wrong_language_en,Fakulta jaderná a fyzikálně inženýrská,post,2,624,0.0032
 flag_wrong_language_en,Fakulta jaderná a fyzikálně inženýrská,transition,0,330,0.0
 flag_wrong_language_en,Fakulta stavební,before,0,2566,0.0
-flag_wrong_language_en,Fakulta stavební,post,3,2322,0.0013
+flag_wrong_language_en,Fakulta stavební,post,2,2322,0.0009
 flag_wrong_language_en,Fakulta stavební,transition,1,1452,0.0007
 flag_wrong_language_en,Fakulta strojní,before,4,1922,0.0021
 flag_wrong_language_en,Fakulta strojní,post,4,1165,0.0034

@@ -1,4 +1,4 @@
-"""Command line interface: ``theses collect`` and ``theses preprocess``."""
+"""Command line interface: ``theses collect``, ``theses preprocess`` and ``theses embed``."""
 
 import argparse
 import logging
@@ -14,6 +14,12 @@ from llm_abstract_homogenization.preprocess.pipeline import DEFAULT_REPORTS_DIR,
 def _run_collect(args: argparse.Namespace) -> None:
     with create_http_client() as http_client:
         collect(PoliteClient(http_client), args.data_dir / "raw", fresh=args.fresh)
+
+
+def _run_embed(args: argparse.Namespace) -> None:
+    from llm_abstract_homogenization.embeddings import embed
+
+    embed(args.data_dir)
 
 
 def _parse_years(text: str) -> range:
@@ -57,6 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"where to write the reports (default: {DEFAULT_REPORTS_DIR})",
     )
     preprocess_parser.set_defaults(run=_run_preprocess)
+
+    embed_parser = commands.add_parser("embed", parents=[common], help="LSA embeddings and the input for SPECTER2")
+    embed_parser.set_defaults(run=_run_embed)
     return parser
 
 

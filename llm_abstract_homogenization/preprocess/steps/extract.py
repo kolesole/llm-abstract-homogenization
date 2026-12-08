@@ -45,7 +45,8 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
     set_names = json.loads((raw_dir / "sets.json").read_text("utf-8"))
     faculty_sets = set(json.loads((raw_dir / "faculties.json").read_text("utf-8")))
 
-    latest = {}
+    # Whole records need a lot of memory, so only what is used later is kept.
+    latest: dict[str, tuple[str, bool, str | None, int | None, dict | None]] = {}
     skipped = dict.fromkeys(["repeated handle", "deleted", "not a thesis", "no year of issue", "other year"], 0)
     records_read = 0
     for record in iter_records(raw_dir / "pages"):
@@ -53,34 +54,36 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         previous = latest.get(record.handle)
         if previous:
             skipped["repeated handle"] += 1
-            if previous.datestamp > record.datestamp:
+            if previous[0] > record.datestamp:
                 continue
-        latest[record.handle] = record
+        kind = None if record.deleted else thesis_type(record)
+        issued = date_issued(record)
+        year = issued[1] if issued else None
+        row = None
+        if kind and year in years:
+            row = to_row(record, faculty_sets, set_names)
+            # Only used to find the same thesis uploaded twice; the author is not part of the dataset.
+            row["author_key"] = name_key(clean_name(record.first("dc.contributor.author") or ""))
+        latest[record.handle] = (record.datestamp, record.deleted, kind, year, row)
 
     extracted: Rows = []
     found: Counter = Counter()
     without_year = []
     for handle in sorted(latest):
-        record = latest[handle]
-        kind = None if record.deleted else thesis_type(record)
-        issued = date_issued(record)
-        if record.deleted:
+        _, deleted, kind, year, row = latest[handle]
+        if deleted:
             skipped["deleted"] += 1
-            continue
-        if not kind:
+        elif not kind:
             skipped["not a thesis"] += 1
-            continue
-        found[(issued[1] if issued else None, kind)] += 1
-        if not issued:
-            skipped["no year of issue"] += 1
-            without_year.append({"handle": handle, "thesis_type": kind})
-        elif issued[1] not in years:
-            skipped["other year"] += 1
         else:
-            row = to_row(record, faculty_sets, set_names)
-            # Only used to find the same thesis uploaded twice; the author is not part of the dataset.
-            row["author_key"] = name_key(clean_name(record.first("dc.contributor.author") or ""))
-            extracted.append(row)
+            found[(year, kind)] += 1
+            if not year:
+                skipped["no year of issue"] += 1
+                without_year.append({"handle": handle, "thesis_type": kind})
+            elif row is None:
+                skipped["other year"] += 1
+            else:
+                extracted.append(row)
 
     report = StepReport(
         metrics={

@@ -3,9 +3,10 @@
 from collections import Counter
 
 from llm_abstract_homogenization.preprocess.repair import (
+    HEAVILY_GLUED,
     REPAIRS,
     build_vocabulary,
-    has_glued_words,
+    count_glued_words,
     repair_with_changes,
 )
 from llm_abstract_homogenization.preprocess.reporting import PERIOD_ORDER, Rows, StepReport
@@ -90,7 +91,9 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
 
     for row in rows:
         row["flag_has_formula_en"] = has_formula(row["abstract_en"])
-        row["flag_glued_words_en"] = has_glued_words(row["abstract_en"], vocabulary)
+        glued = count_glued_words(row["abstract_en"], vocabulary)
+        row["flag_glued_words_en"] = glued > 0
+        row["flag_heavily_glued_words_en"] = glued >= HEAVILY_GLUED
 
     columns = [*TEXT_COLUMNS, *KEYWORD_COLUMNS]
     report = StepReport(

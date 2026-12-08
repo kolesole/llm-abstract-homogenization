@@ -104,7 +104,7 @@ def test_preprocess_builds_table_and_report(tmp_path):
     for name in ["2_normalize", "3_standardize", "4_validate", "5_language", "6_duplicates", "summary"]:
         assert (reports / f"{name}.md").exists()
     assert (reports / "flag_counts.csv").exists()
-    assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 7
+    assert len((reports / "run_log.jsonl").read_text("utf-8").splitlines()) == 8
     assert (tmp_path / "processed" / "details" / "duplicates.csv").exists()
     assert "author_key" not in table.columns
     assert table["duplicate_group_en"].dtype == "Int64"

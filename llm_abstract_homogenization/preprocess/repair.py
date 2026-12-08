@@ -49,6 +49,8 @@ _PREFIXES = frozenset(
     ]
 )
 _CANDIDATE = re.compile(r"(?<![\w./@\-])[A-Za-z][a-z]{5,}(?![\w/@\-]|\.\w)")
+# With this many glued words the counts of words and their variety are wrong.
+HEAVILY_GLUED = 3
 # Without a connector only very long words are trusted.
 LONG_GLUED_LETTERS = 15
 
@@ -186,13 +188,13 @@ def is_glued(word: str, vocabulary: Counter) -> bool:
     )
 
 
-def has_glued_words(text: str | None, vocabulary: Counter) -> bool:
-    """Tell whether a text probably contains words written together, such as "datasetsthe".
+def count_glued_words(text: str | None, vocabulary: Counter) -> int:
+    """Count the words of a text that are probably written together, such as "datasetsthe".
 
-    Such words cannot be separated reliably, so the thesis is only marked. Not all of them can be found.
+    Such words cannot be separated reliably, so they are only counted. Not all of them can be found.
 
     Args:
         text: Normalized text.
         vocabulary: Result of :func:`build_vocabulary`.
     """
-    return any(is_glued(word.casefold(), vocabulary) for word in _CANDIDATE.findall(text or ""))
+    return sum(is_glued(word.casefold(), vocabulary) for word in _CANDIDATE.findall(text or ""))

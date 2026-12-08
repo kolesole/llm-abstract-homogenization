@@ -29,6 +29,29 @@ _PLACEHOLDER = re.compile(
 )
 
 
+# A thesis with any of these flags is left out of the analysis. The other flags only inform.
+EXCLUDING_FLAGS = (
+    "flag_missing_abstract_en",
+    "flag_placeholder_abstract_en",
+    "flag_title_only_abstract_en",
+    "flag_short_abstract_en",
+    "flag_truncated_abstract_en",
+    "flag_wrong_language_en",
+    "flag_heavily_glued_words_en",
+    "flag_duplicate_abstract_en",
+    "flag_duplicate_record",
+)
+
+
+def is_analyzed(row: dict[str, object]) -> bool:
+    """Tell whether a thesis belongs to the analysis.
+
+    Args:
+        row: Thesis with all flags.
+    """
+    return not any(row[flag] for flag in EXCLUDING_FLAGS)
+
+
 def is_placeholder(text: str) -> bool:
     """Tell whether an abstract only stands in for a missing one.
 

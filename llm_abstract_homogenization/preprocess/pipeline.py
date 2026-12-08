@@ -12,6 +12,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from llm_abstract_homogenization.preprocess.quality import is_analyzed
 from llm_abstract_homogenization.preprocess.report import write_summary
 from llm_abstract_homogenization.preprocess.reporting import Rows, write_step_report
 from llm_abstract_homogenization.preprocess.steps import (
@@ -21,6 +22,7 @@ from llm_abstract_homogenization.preprocess.steps import (
     language,
     normalize,
     standardize,
+    style,
     validate,
 )
 
@@ -35,24 +37,12 @@ STEPS = {
     "language": language,
     "duplicates": duplicates,
     "features": features,
+    "style": style,
 }
 DEFAULT_REPORTS_DIR = Path("reports/preprocessing")
 LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_en", "en_marker_words")
 # Names contain commas and keywords never contain a semicolon.
 LIST_SEPARATOR = "; "
-# A thesis with any of these flags is left out of the analysis. The other flags only inform.
-EXCLUDING_FLAGS = [
-    f"flag_{name}_en"
-    for name in (
-        "missing_abstract",
-        "placeholder_abstract",
-        "title_only_abstract",
-        "short_abstract",
-        "truncated_abstract",
-        "wrong_language",
-        "duplicate_abstract",
-    )
-] + ["flag_duplicate_record"]
 COLUMNS = (
     [
         "handle",
@@ -73,6 +63,7 @@ COLUMNS = (
     + ["department_group", "programme_group", "programme_in_english"]
     + ["title_en", "abstract_en", "abstract_en_raw", "keywords_en", "detected_lang_en", "duplicate_group_en"]
     + list(features.COLUMNS)
+    + [column for column, _ in style.SIMILARITIES]
 )
 
 
@@ -112,10 +103,13 @@ def _finalize(rows: Rows, data_dir: Path, reports_dir: Path, context: dict[str, 
     columns = COLUMNS + flags
     output = data_dir / "processed" / "theses.parquet"
     table = pd.DataFrame(rows, columns=columns)
-    table["in_analysis"] = ~table[EXCLUDING_FLAGS].any(axis=1)
+    table["in_analysis"] = [is_analyzed(row) for row in rows]
     table = table.astype(dict.fromkeys(["duplicate_group_en", *features.INTEGER_COLUMNS], "Int64"))
     table.to_parquet(output, index=False)
     write_csv(table, output.with_suffix(".csv"))
+    # The many style features are a file of their own, joined by the handle.
+    style_columns = [column for column in rows[0] if column.startswith("style_") and column not in COLUMNS]
+    pd.DataFrame(rows, columns=["handle", *style_columns]).to_parquet(output.with_name("style_features.parquet"))
     write_summary(table, context, reports_dir)
     logger.info("Wrote %s and %s", output, reports_dir / "summary.md")
     return output

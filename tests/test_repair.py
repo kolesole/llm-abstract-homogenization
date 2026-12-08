@@ -1,6 +1,6 @@
 import pytest
 
-from llm_abstract_homogenization.preprocess.repair import build_vocabulary, has_glued_words, repair_with_changes
+from llm_abstract_homogenization.preprocess.repair import build_vocabulary, count_glued_words, repair_with_changes
 
 VOCABULARY = build_vocabulary(["images navigation well-known well-known wellknown highest-scoring"])
 
@@ -49,9 +49,9 @@ def test_changes_are_named():
     "word", ["datasetsthe", "scanare", "cooperationparticularly", "analyzestherequirementsfor", "trajectoryfollowing"]
 )
 def test_glued_words(word):
-    assert has_glued_words(f"The {word} here.", build_vocabulary([word]))
+    assert count_glued_words(f"The {word} here.", build_vocabulary([word]))
 
 
 @pytest.mark.parametrize("word", ["electrocardiographic", "multicamera", "pushbroom", "underprediction", "navigation"])
 def test_correct_words_are_not_glued(word):
-    assert not has_glued_words(f"The {word} here.", build_vocabulary([word]))
+    assert not count_glued_words(f"The {word} here.", build_vocabulary([word]))

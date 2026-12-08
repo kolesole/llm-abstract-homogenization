@@ -5,12 +5,19 @@ LaTeX formulas, links and e-mail addresses are not words of the author and are i
 
 import math
 import re
+import statistics
 from collections import Counter
 
 from llm_abstract_homogenization.preprocess.text import remove_formulas
 
 MATTR_WINDOW = 50
-FEATURES = ("n_words", "n_sentences", "sentence_len", "word_len", "mattr50", "commas_per_100w", "entropy")
+# A shorter window, to check that results do not depend on the choice, also defined for shorter texts.
+SHORT_MATTR_WINDOW = 25
+MTLD_THRESHOLD = 0.72
+FEATURES = (
+    *("n_characters", "n_words", "n_sentences", "sentence_len", "sentence_len_std", "word_len"),
+    *("mattr50", "mattr25", "mtld", "commas_per_100w", "entropy"),
+)
 
 _ADDRESSES = re.compile(r"(?:https?://|www\.)\S*[^\s.,;:!?)\]]|\S+@\S+\.\w+")
 # Dotted abbreviations such as "e.g." are one word; otherwise hyphens and apostrophes join word parts.
@@ -82,6 +89,37 @@ def mattr(tokens: list[str], window: int = MATTR_WINDOW) -> float | None:
     return unique / (window * (len(tokens) - window + 1))
 
 
+def _mtld_one_way(tokens: list[str]) -> float | None:
+    factors = 0.0
+    types: set[str] = set()
+    length = 0
+    for token in tokens:
+        types.add(token)
+        length += 1
+        if len(types) / length < MTLD_THRESHOLD:
+            factors += 1
+            types, length = set(), 0
+    if length:
+        # The unfinished rest counts as a part of a factor.
+        factors += (1 - len(types) / length) / (1 - MTLD_THRESHOLD)
+    return len(tokens) / factors if factors else None
+
+
+def mtld(tokens: list[str]) -> float | None:
+    """Measure of textual lexical diversity (McCarthy and Jarvis 2010), the mean of both reading directions.
+
+    It is the average number of words after which the type-token ratio falls below 0.72.
+
+    Args:
+        tokens: Lower-case words.
+
+    Returns:
+        The measure, or ``None`` when no word is ever repeated.
+    """
+    values = [_mtld_one_way(tokens), _mtld_one_way(tokens[::-1])]
+    return None if None in values else sum(values) / 2
+
+
 def shannon_entropy(tokens: list[str]) -> float:
     """Entropy ``-sum p_i ln p_i`` of the word frequencies.
 
@@ -105,13 +143,18 @@ def text_features(text: str | None) -> dict[str, float | int | None]:
     if not tokens:
         return dict.fromkeys(FEATURES)
     lower = [token.casefold() for token in tokens]
-    sentences = len(split_sentences(text))
+    lengths = [len(words(sentence)) for sentence in split_sentences(text)]
+    sentences = len(lengths)
     return {
+        "n_characters": len(text),
         "n_words": len(tokens),
         "n_sentences": sentences,
         "sentence_len": len(tokens) / sentences,
+        "sentence_len_std": statistics.stdev(lengths) if sentences > 1 else None,
         "word_len": sum(char.isalpha() for token in tokens for char in token) / len(tokens),
         "mattr50": mattr(lower),
+        "mattr25": mattr(lower, SHORT_MATTR_WINDOW),
+        "mtld": mtld(lower),
         "commas_per_100w": 100 * len(_COMMA.findall(_prose(text))) / len(tokens),
         "entropy": shannon_entropy(lower),
     }

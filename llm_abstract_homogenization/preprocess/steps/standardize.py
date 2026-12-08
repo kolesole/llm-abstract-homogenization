@@ -16,6 +16,8 @@ from llm_abstract_homogenization.preprocess.standardize import (
 )
 
 TITLE = "PDF item 5: standardization"
+# ChatGPT was released on 30 November 2022, so December 2022 is the first month after it.
+RELEASE = (2022, 11)
 PERIODS = {"before": range(2019, 2022), "transition": range(2022, 2024), "post": range(2024, 2027)}
 
 
@@ -26,6 +28,19 @@ def period_of(year: int) -> str | None:
         year: Year of issue.
     """
     return next((name for name, years in PERIODS.items() if year in years), None)
+
+
+def time_columns(date_issued: str) -> dict[str, int]:
+    """Return the variables of the time series.
+
+    ``time`` counts months from January 2019, ``time_since`` months from the release of ChatGPT.
+
+    Args:
+        date_issued: Date such as ``2023-06-15``; a missing month counts as January.
+    """
+    year, month = int(date_issued[:4]), int(date_issued[5:7] or 1)
+    since = (year - RELEASE[0]) * 12 + month - RELEASE[1]
+    return {"month": month, "time": (year - 2019) * 12 + month - 1, "post": int(since > 0), "time_since": max(since, 0)}
 
 
 def _spelling_details(pairs: Counter, display: dict[str, str]) -> list[dict[str, object]]:
@@ -55,6 +70,7 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         keyword_splits += len(row["keywords_en"]) > before
         row["language"] = row["language"].lower() if row["language"] else None
         row["period"] = period_of(row["year"])
+        row.update(time_columns(row["date_issued"]))
 
     name_pairs: Counter = Counter()
     raw_names: set[str] = set()

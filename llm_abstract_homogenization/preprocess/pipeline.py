@@ -37,7 +37,7 @@ STEPS = {
     "features": features,
 }
 DEFAULT_REPORTS_DIR = Path("reports/preprocessing")
-LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_en")
+LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_en", "en_marker_words")
 # Names contain commas and keywords never contain a semicolon.
 LIST_SEPARATOR = "; "
 # A thesis with any of these flags is left out of the analysis. The other flags only inform.
@@ -54,7 +54,21 @@ EXCLUDING_FLAGS = [
     )
 ] + ["flag_duplicate_record"]
 COLUMNS = (
-    ["handle", "date_issued", "year", "period", "thesis_type", "faculty", "department", "programme", "language"]
+    [
+        "handle",
+        "date_issued",
+        "year",
+        "month",
+        "time",
+        "post",
+        "time_since",
+        "period",
+        "thesis_type",
+        "faculty",
+        "department",
+        "programme",
+        "language",
+    ]
     + ["supervisor", "reviewer", "supervisor_key", "reviewer_key"]
     + ["department_group", "programme_group", "programme_in_english"]
     + ["title_en", "abstract_en", "abstract_en_raw", "keywords_en", "detected_lang_en", "duplicate_group_en"]

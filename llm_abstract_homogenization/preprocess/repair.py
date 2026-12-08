@@ -26,6 +26,10 @@ _HEADING = re.compile(
 _KEYWORD_TAIL = re.compile(
     r"\s*(?:The )?(?:Keywords|KEYWORDS|Key words|Key word|key words|Klíčová slova|Slova)\s*:.*$", re.DOTALL
 )
+# A copy of the title page before the abstract: "Author: ... Annotation: <abstract>" or "Title of the thesis: <title>".
+_LIBRARY_HEADER = re.compile(
+    r"^\s*(?:Author:.*?\bAnnotation:\s*|Title of the thesis:.*?(?=This (?:bachelor|master|diploma)\b))", re.DOTALL
+)
 _LATEX = (("\\,", " "), ("---", "—"), (" -- ", " – "), ("``", "“"))
 _LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"})
 # Cyrillic letters that look like Latin ones, from a wrong keyboard layout or to hide text from automatic checks.
@@ -100,6 +104,10 @@ def _remove_heading(text: str) -> str:
     return _HEADING.sub("", text)
 
 
+def _remove_library_header(text: str) -> str:
+    return _LIBRARY_HEADER.sub("", text)
+
+
 def _remove_keyword_tail(text: str) -> str:
     match = _KEYWORD_TAIL.search(text)
     # Only a list at the end; "keywords:" in the middle belongs to the text.
@@ -122,6 +130,7 @@ def _split_ligatures(text: str) -> str:
 
 # Name in the report and the function; the second element tells whether titles are repaired too.
 REPAIRS = (
+    ("library header", _remove_library_header, False),
     ("translator footer", _remove_footer, False),
     ("heading 'Abstract'", _remove_heading, False),
     ("keyword list at the end", _remove_keyword_tail, False),

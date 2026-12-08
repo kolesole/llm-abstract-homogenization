@@ -55,3 +55,10 @@ def test_glued_words(word):
 @pytest.mark.parametrize("word", ["electrocardiographic", "multicamera", "pushbroom", "underprediction", "navigation"])
 def test_correct_words_are_not_glued(word):
     assert not count_glued_words(f"The {word} here.", build_vocabulary([word]))
+
+
+def test_library_header_is_removed_and_the_abstract_stays():
+    text = "Author: A B Title of dissertation: T Key words: x, y Annotation: The work deals with models."
+    result, changed = repair_with_changes(text, build_vocabulary([text]))
+    assert result == "The work deals with models."
+    assert changed == ["library header"]

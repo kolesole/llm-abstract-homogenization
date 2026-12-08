@@ -88,6 +88,6 @@ def embed(data_dir: Path) -> None:
         )
         for number, terms in enumerate(facts["top terms"], 1):
             logger.info("  component %d: %s", number, terms)
-    inputs = table[["handle", "title_en", "abstract_en"]]
+    inputs = table[["handle", "year", "title_en", "abstract_en"]]
     inputs.to_parquet(processed / "specter2_input.parquet", index=False)
     logger.info("Wrote the input for Colab: %d theses", len(inputs))

@@ -5,6 +5,7 @@ from collections import Counter
 
 from llm_abstract_homogenization.preprocess.features import FEATURES, MATTR_WINDOW, text_features, words
 from llm_abstract_homogenization.preprocess.markers import MAX_BASELINE_SHARE, marker_words
+from llm_abstract_homogenization.preprocess.quality import is_analyzed
 from llm_abstract_homogenization.preprocess.reporting import PERIOD_ORDER, Rows, StepReport
 
 TITLE = "PDF section 2.3: text features of the English abstract"
@@ -54,7 +55,11 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         row.update({f"en_{name}": value for name, value in features.items()})
         tokens.append([word.casefold() for word in words(text)] if text else [])
 
-    baseline = (found for row, found in zip(rows, tokens, strict=True) if row["period"] == "before" and found)
+    baseline = (
+        found
+        for row, found in zip(rows, tokens, strict=True)
+        if row["period"] == "before" and found and is_analyzed(row)
+    )
     markers = marker_words(baseline)
     used: Counter = Counter()
     for row, found in zip(rows, tokens, strict=True):
@@ -71,7 +76,7 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         metrics={
             "theses without features (no usable abstract)": without_words,
             f"abstracts shorter than {MATTR_WINDOW} words, so without MATTR": too_short,
-            f"marker words (style words in at most {MAX_BASELINE_SHARE:.0%} of baseline abstracts)": len(markers),
+            f"marker words (style words in at most {MAX_BASELINE_SHARE:.0%} of analyzed baseline texts)": len(markers),
         },
         tables={"Distribution per period": _distribution(rows), "Most frequent marker words": _top_markers(rows, used)},
     )

@@ -5,6 +5,8 @@ from functools import cache
 
 from wordfreq import top_n_list, zipf_frequency
 
+from llm_abstract_homogenization.preprocess.features import words
+
 MIN_ABSTRACT_WORDS = 30
 TERMINAL_PUNCTUATION = ".!?…"
 CLOSING_MARKS = ")]}\"'”“’»"
@@ -110,7 +112,7 @@ def abstract_flags(text: str | None, title: str | None = None) -> dict[str, bool
     return {
         "missing": missing,
         "placeholder": placeholder,
-        "short": usable and len(text.split()) < MIN_ABSTRACT_WORDS,
+        "short": usable and len(words(text)) < MIN_ABSTRACT_WORDS,
         "truncated": usable and is_truncated(text),
         "title_only": usable and repeats_title(text, title),
     }

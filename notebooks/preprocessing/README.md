@@ -5,8 +5,8 @@ You get two zip files with the ready data. You do not need to download or proces
 ## 1. Get the code
 
 ```bash
-git fetch
-git checkout fea/dataset-cleaning
+git checkout main
+git pull
 uv sync --all-extras
 ```
 

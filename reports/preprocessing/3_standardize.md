@@ -2,12 +2,12 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-08T18:30:19+00:00 |
+| run at | 2026-12-08T19:08:37+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 31120 |
 | rows out | 31120 |
-| seconds | 6.2 |
+| seconds | 7.5 |
 | person name spellings before | 15241 |
 | persons after unification | 10447 |
 | name values that are not a person | 76 |

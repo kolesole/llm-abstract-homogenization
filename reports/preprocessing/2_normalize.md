@@ -2,12 +2,12 @@
 
 | fact | value |
 | --- | --- |
-| run at | 2026-12-08T18:30:13+00:00 |
+| run at | 2026-12-08T19:08:29+00:00 |
 | snapshot | 2026-12-03T21:59:18+00:00 |
 | years | 2019-2026 |
 | rows in | 31120 |
 | rows out | 31120 |
-| seconds | 37.6 |
+| seconds | 40.5 |
 | values changed by anything | 9045 |
 | theses with unrecoverable characters (U+FFFD) | 0 |
 | abstracts with LaTeX formulas, which are kept as written | 64 |
@@ -17,9 +17,10 @@
 
 | repair | before | transition | post | outside |
 | --- | --- | --- | --- | --- |
+| library header | 4 | 0 | 0 | 0 |
 | translator footer | 0 | 2 | 6 | 0 |
 | heading 'Abstract' | 48 | 10 | 15 | 0 |
-| keyword list at the end | 9 | 3 | 2 | 0 |
+| keyword list at the end | 7 | 3 | 2 | 0 |
 | broken words | 46 | 55 | 202 | 0 |
 | missing space after period | 140 | 47 | 60 | 0 |
 | LaTeX punctuation | 52 | 32 | 39 | 0 |
@@ -49,4 +50,4 @@
 | programme | 0 |
 | keywords_en | 0 |
 
-Per-thesis details (199 rows): `data/processed/details/normalization_examples.csv`
+Per-thesis details (201 rows): `data/processed/details/normalization_examples.csv`

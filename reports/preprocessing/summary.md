@@ -22,7 +22,7 @@ A rule that excludes far more theses of one period than of another can bias the 
 | flag_missing_abstract_en | 25 (0.2%) | 47 (0.6%) | 18 (0.2%) |
 | flag_missing_metadata | 43 (0.4%) | 13 (0.2%) | 15 (0.1%) |
 | flag_placeholder_abstract_en | 3 (0.0%) | 0 (0.0%) | 2 (0.0%) |
-| flag_short_abstract_en | 217 (1.9%) | 81 (1.1%) | 81 (0.7%) |
+| flag_short_abstract_en | 216 (1.8%) | 82 (1.1%) | 81 (0.7%) |
 | flag_title_only_abstract_en | 39 (0.3%) | 7 (0.1%) | 9 (0.1%) |
 | flag_translator_footer_en | 0 (0.0%) | 2 (0.0%) | 6 (0.1%) |
 | flag_truncated_abstract_en | 18 (0.2%) | 8 (0.1%) | 14 (0.1%) |
@@ -84,7 +84,7 @@ A rule that excludes far more theses of one period than of another can bias the 
 | flag_missing_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_missing_metadata | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_placeholder_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| flag_short_abstract_en | 1 (0.1%) | 0 (0.0%) | 1 (0.2%) |
+| flag_short_abstract_en | 0 (0.0%) | 0 (0.0%) | 1 (0.2%) |
 | flag_title_only_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_translator_footer_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_truncated_abstract_en | 0 (0.0%) | 0 (0.0%) | 1 (0.2%) |
@@ -104,7 +104,7 @@ A rule that excludes far more theses of one period than of another can bias the 
 | flag_missing_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_missing_metadata | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_placeholder_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| flag_short_abstract_en | 8 (0.4%) | 10 (0.8%) | 5 (0.2%) |
+| flag_short_abstract_en | 7 (0.4%) | 10 (0.8%) | 5 (0.2%) |
 | flag_title_only_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_translator_footer_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_truncated_abstract_en | 0 (0.0%) | 2 (0.2%) | 3 (0.1%) |
@@ -184,7 +184,7 @@ A rule that excludes far more theses of one period than of another can bias the 
 | flag_missing_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
 | flag_missing_metadata | 38 (2.0%) | 7 (0.7%) | 12 (1.0%) |
 | flag_placeholder_abstract_en | 0 (0.0%) | 0 (0.0%) | 0 (0.0%) |
-| flag_short_abstract_en | 81 (4.2%) | 26 (2.6%) | 19 (1.6%) |
+| flag_short_abstract_en | 82 (4.3%) | 27 (2.7%) | 19 (1.6%) |
 | flag_title_only_abstract_en | 37 (1.9%) | 6 (0.6%) | 9 (0.8%) |
 | flag_translator_footer_en | 0 (0.0%) | 0 (0.0%) | 1 (0.1%) |
 | flag_truncated_abstract_en | 0 (0.0%) | 1 (0.1%) | 2 (0.2%) |

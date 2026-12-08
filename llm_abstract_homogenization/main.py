@@ -1,4 +1,4 @@
-"""Command line interface: ``theses collect``, ``theses preprocess`` and ``theses embed``."""
+"""Command line interface: ``theses collect``, ``theses preprocess``, ``theses embed`` and ``theses manifest``."""
 
 import argparse
 import logging
@@ -20,6 +20,12 @@ def _run_embed(args: argparse.Namespace) -> None:
     from llm_abstract_homogenization.embeddings import embed
 
     embed(args.data_dir)
+
+
+def _run_manifest(args: argparse.Namespace) -> None:
+    from llm_abstract_homogenization.manifest import write_manifest
+
+    write_manifest(args.data_dir)
 
 
 def _parse_years(text: str) -> range:
@@ -66,6 +72,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     embed_parser = commands.add_parser("embed", parents=[common], help="LSA embeddings and the input for SPECTER2")
     embed_parser.set_defaults(run=_run_embed)
+
+    manifest_parser = commands.add_parser("manifest", parents=[common], help="checksums of the finished dataset")
+    manifest_parser.set_defaults(run=_run_manifest)
     return parser
 
 

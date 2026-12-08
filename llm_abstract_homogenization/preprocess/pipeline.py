@@ -107,6 +107,9 @@ def _finalize(rows: Rows, data_dir: Path, reports_dir: Path, context: dict[str, 
     table = table.astype(dict.fromkeys(["duplicate_group_en", *features.INTEGER_COLUMNS], "Int64"))
     table.to_parquet(output, index=False)
     write_csv(table, output.with_suffix(".csv"))
+    # The values as downloaded, to see what every step changed. The author is not part of the dataset.
+    raw = pd.read_parquet(step_path(data_dir, "extract")).drop(columns="author_key")
+    raw.to_parquet(output.with_name("theses_raw.parquet"), index=False)
     # The many style features are a file of their own, joined by the handle.
     style_columns = [column for column in rows[0] if column.startswith("style_") and column not in COLUMNS]
     pd.DataFrame(rows, columns=["handle", *style_columns]).to_parquet(output.with_name("style_features.parquet"))

@@ -3,6 +3,7 @@ import pytest
 from llm_abstract_homogenization.preprocess.standardize import (
     clean_name,
     name_key,
+    programme_group,
     split_keywords,
     unify_names,
     unify_programmes,
@@ -48,3 +49,12 @@ def test_unify_programmes_ignores_curriculum_versions():
 
 def test_split_keywords():
     assert split_keywords(["alpha; beta, gamma", "Beta", "1,3-butadiene"]) == ["alpha", "beta", "gamma", "1,3-butadiene"]
+
+
+def test_programme_variants_share_a_group():
+    assert programme_group("Open Informatics") == "Otevřená informatika"
+    assert (
+        programme_group("Technika a technologie v dopravě a spojích 3") == "Technika a technologie v dopravě a spojích"
+    )
+    assert programme_group("Průmysl 4.0") == "Průmysl 4.0"
+    assert programme_group(None) is None

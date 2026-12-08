@@ -3,7 +3,7 @@
 from collections import Counter
 
 from llm_abstract_homogenization.preprocess.language import LANGUAGES as DETECTABLE
-from llm_abstract_homogenization.preprocess.language import detect_languages
+from llm_abstract_homogenization.preprocess.language import detect_languages, looks_english
 from llm_abstract_homogenization.preprocess.reporting import Rows, StepReport, count_by_period
 
 TITLE = "PDF item 4: language verification"
@@ -20,7 +20,7 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
     wrong = []
     for row, detected in zip(rows, detect_languages(usable), strict=True):
         row["detected_lang_en"] = detected
-        row["flag_wrong_language_en"] = detected is not None and detected != "en"
+        row["flag_wrong_language_en"] = detected not in (None, "en") and not looks_english(row["abstract_en"])
         if row["flag_wrong_language_en"]:
             wrong.append({"handle": row["handle"], "detected": detected, "start": row["abstract_en"][:100]})
 

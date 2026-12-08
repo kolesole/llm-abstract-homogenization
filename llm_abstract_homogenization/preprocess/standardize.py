@@ -21,6 +21,84 @@ _PROGRAMME_VERSION = re.compile(
 _PROGRAMME_NOISE = re.compile(r"[\s\-‐-―]+")
 
 
+# Renamed departments. Each pair is confirmed by supervisors who appear under both names.
+DEPARTMENT_RENAMES = {
+    "ústav interiéru a výstavnictví": "ústav interiéru",
+    "ústav zahradní a krajinné architektury": "ústav krajinářské architektury",
+    **{
+        f"ústav {name}": f"katedra {name}"
+        for name in (
+            "aplikované informatiky v dopravě",
+            "aplikované matematiky",
+            "dopravní telematiky",
+            "dopravních prostředků",
+            "letecké dopravy",
+            "mechaniky a materiálů",
+        )
+    },
+    "ústav dopravních systémů": "katedra dopravního inženýrství",
+    "katedra dopravního inženýrství a dopravního plánování": "katedra dopravního inženýrství",
+    **{
+        f"oddělení {name}": f"institut {name}"
+        for name in (
+            "ekonomických studií",
+            "manažerských studií",
+            "pedagogických a psychologických studií",
+            "veřejné správy a regionálních studií",
+        )
+    },
+    "katedra ekonomiky a řízení stavebnictví": "katedra ekonomiky a řízení ve stavebnictví",
+    "katedra zdravotního a ekologického inženýrství": "katedra vodního hospodářství obcí",
+    "katedra hydromeliorací a krajinného inženýrství": "katedra vodního hospodářství krajiny",
+}
+# Programmes with an English name, and the Czech programme of the same field when there is one.
+ENGLISH_PROGRAMMES = {
+    "Informatics": "Informatika",
+    "Informatics (in English)": "Informatika",
+    "Open Informatics": "Otevřená informatika",
+    "Cybernetics and Robotics": "Kybernetika a robotika",
+    "Architecture and Urbanism": "Architektura a urbanismus",
+    "Civil Engineering": "Stavební inženýrství",
+    "Electrical Engineering, Power Engineering and Management": "Elektrotechnika, energetika a management",
+    "Electronics and Communications": "Elektronika a komunikace",
+    "Medical Electronics and Bioinformatics": "Lékařská elektronika a bioinformatika",
+    "Economics and Management": "Ekonomika a management",
+    "Innovation Project Management": "Projektové řízení inovací",
+    "Landscape Architecture": "Krajinářská architektura",
+    "Biomedical and Clinical Engineering": "Biomedicínská a klinická technika",
+    "Biomedicínská a klinická technika (studium v angličtině)": "Biomedicínská a klinická technika",
+    "Biomedical Technology": "Biomedicínská technika",
+    "Nuclear and Particle Physics": "Jaderná a částicová fyzika",
+    "Solid State Engineering": "Inženýrství pevných látek",
+    "Physical Engineering": "Fyzikální inženýrství",
+    "Professional Pilot": "Profesionální pilot",
+    "Quantum Technologies": "Kvantové technologie",
+    "Intelligent Transport Systems": "Inteligentní dopravní systémy",
+    "Automation and Instrumentation Engineering": "Automatizační a přístrojová technika",
+    "Aerospace Engineering": "Letectví a kosmonautika",
+    "Master of Automotive Engineering": "Master of Automotive Engineering",
+    "Master of Automotive Engineering (DD)": "Master of Automotive Engineering",
+    "Master of Automotive Engineering (SD)": "Master of Automotive Engineering",
+    "Bachelor of Mechanical Engineering": "Bachelor of Mechanical Engineering",
+    "Electrical Engineering and Computer Science": "Electrical Engineering and Computer Science",
+    "Water and Environmental Engineering": "Water and Environmental Engineering",
+    "Smart Cities": "Smart Cities",
+    "Structural Analysis of Monuments and Historical Constructions": "Structural Analysis of Monuments",
+}
+_CURRICULUM_NUMBER = re.compile(r"(?<=spojích) \d$")
+
+
+def programme_group(programme: str | None) -> str | None:
+    """Return one name for the Czech and English variants of a programme.
+
+    Args:
+        programme: Unified name of a study programme.
+    """
+    if not programme:
+        return None
+    return ENGLISH_PROGRAMMES.get(programme, _CURRICULUM_NUMBER.sub("", programme))
+
+
 def _strip_diacritics(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
 

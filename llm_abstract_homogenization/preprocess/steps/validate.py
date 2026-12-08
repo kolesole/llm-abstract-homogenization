@@ -45,7 +45,7 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
     for row in rows:
         row.update(quality_flags(row))
         text = row["abstract_en"]
-        for issue, present in abstract_flags(text).items():
+        for issue, present in abstract_flags(text, row["title_en"]).items():
             if present and issue != "missing":
                 invalid.append(
                     {

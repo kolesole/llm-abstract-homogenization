@@ -1,5 +1,7 @@
 """Verification that the Czech and English fields contain their languages."""
 
+import re
+
 from lingua import Language, LanguageDetectorBuilder
 
 LANGUAGES = (
@@ -11,6 +13,46 @@ LANGUAGES = (
     Language.FRENCH,
     Language.SPANISH,
 )
+
+
+# The detector is misled by Czech names of streets and towns, so a text full of English function words is English.
+_ENGLISH_WORDS = frozenset(
+    [
+        "the",
+        "of",
+        "and",
+        "is",
+        "are",
+        "a",
+        "an",
+        "in",
+        "to",
+        "for",
+        "with",
+        "on",
+        "this",
+        "that",
+        "which",
+        "be",
+        "was",
+        "by",
+        "as",
+        "it",
+        "its",
+        "from",
+    ]
+)
+MIN_ENGLISH_SHARE = 0.15
+
+
+def looks_english(text: str) -> bool:
+    """Tell whether enough words of a text are English function words.
+
+    Args:
+        text: Normalized abstract.
+    """
+    words = re.findall(r"\w+", text.casefold())
+    return bool(words) and sum(word in _ENGLISH_WORDS for word in words) / len(words) >= MIN_ENGLISH_SHARE
 
 
 def detect_languages(texts: list[str | None]) -> list[str | None]:

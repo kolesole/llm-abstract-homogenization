@@ -40,10 +40,24 @@ DEFAULT_REPORTS_DIR = Path("reports/preprocessing")
 LIST_COLUMNS = ("supervisor", "reviewer", "supervisor_key", "reviewer_key", "keywords_en")
 # Names contain commas and keywords never contain a semicolon.
 LIST_SEPARATOR = "; "
+# A thesis with any of these flags is left out of the analysis. The other flags only inform.
+EXCLUDING_FLAGS = [
+    f"flag_{name}_en"
+    for name in (
+        "missing_abstract",
+        "placeholder_abstract",
+        "title_only_abstract",
+        "short_abstract",
+        "truncated_abstract",
+        "wrong_language",
+        "duplicate_abstract",
+    )
+] + ["flag_duplicate_record"]
 COLUMNS = (
     ["handle", "date_issued", "year", "period", "thesis_type", "faculty", "department", "programme", "language"]
     + ["supervisor", "reviewer", "supervisor_key", "reviewer_key"]
-    + ["title_en", "abstract_en", "keywords_en", "detected_lang_en", "duplicate_group_en"]
+    + ["department_group", "programme_group", "programme_in_english"]
+    + ["title_en", "abstract_en", "abstract_en_raw", "keywords_en", "detected_lang_en", "duplicate_group_en"]
     + list(features.COLUMNS)
 )
 
@@ -84,6 +98,7 @@ def _finalize(rows: Rows, data_dir: Path, reports_dir: Path, context: dict[str, 
     columns = COLUMNS + flags
     output = data_dir / "processed" / "theses.parquet"
     table = pd.DataFrame(rows, columns=columns)
+    table["in_analysis"] = ~table[EXCLUDING_FLAGS].any(axis=1)
     table = table.astype(dict.fromkeys(["duplicate_group_en", *features.INTEGER_COLUMNS], "Int64"))
     table.to_parquet(output, index=False)
     write_csv(table, output.with_suffix(".csv"))

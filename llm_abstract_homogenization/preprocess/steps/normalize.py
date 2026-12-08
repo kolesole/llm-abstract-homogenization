@@ -80,7 +80,9 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
         texts = (row["title_en"], row["abstract_en"])
         row["flag_corrupted_text_en"] = any(REPLACEMENT_CHARACTER in text for text in texts if text)
         repair(row, "title_en")
-        row["flag_translator_footer_en"] = "translator footer" in repair(row, "abstract_en")
+        changed = repair(row, "abstract_en")
+        row["flag_translator_footer_en"] = "translator footer" in changed
+        row["flag_lookalike_letters_en"] = "lookalike letters" in changed
         for column in TEXT_COLUMNS:
             row[column] = clean(row, column, row[column])
         for column in KEYWORD_COLUMNS:

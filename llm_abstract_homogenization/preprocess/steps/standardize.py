@@ -4,8 +4,11 @@ from collections import Counter
 
 from llm_abstract_homogenization.preprocess.reporting import Rows, StepReport
 from llm_abstract_homogenization.preprocess.standardize import (
+    DEPARTMENT_RENAMES,
+    ENGLISH_PROGRAMMES,
     clean_name,
     name_key,
+    programme_group,
     programme_key,
     split_keywords,
     unify_names,
@@ -83,6 +86,14 @@ def run(rows: Rows, context: dict) -> tuple[Rows, StepReport]:
             # Keyed by the result, so that merged curriculum versions are listed together.
             programme_pairs[(programme_key(value), raw)] += 1
             programme_display[programme_key(value)] = value
+
+    for row in rows:
+        # The FIT department of applied mathematics has the same name as the one renamed at the transport faculty.
+        renamed = row["department"] != "ústav aplikované matematiky" or row["faculty"] == "Fakulta dopravní"
+        department = row["department"]
+        row["department_group"] = DEPARTMENT_RENAMES.get(department, department) if renamed else department
+        row["programme_group"] = programme_group(row["programme"])
+        row["programme_in_english"] = row["programme"] in ENGLISH_PROGRAMMES
 
     faculties = Counter(row["faculty"] or "(unknown)" for row in rows)
     report = StepReport(

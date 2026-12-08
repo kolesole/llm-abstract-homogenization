@@ -139,4 +139,6 @@ def to_row(record: RawRecord, faculty_sets: set[str], set_names: dict[str, str])
     row["title_en"] = record.first("dc.title", "en")
     row["abstract_en"] = max(record.values("dc.description.abstract", "en"), key=len, default=None)
     row["keywords_en"] = record.values("dc.subject", "en")
+    # Kept unchanged, so that every repair can be checked.
+    row["abstract_en_raw"] = row["abstract_en"]
     return row

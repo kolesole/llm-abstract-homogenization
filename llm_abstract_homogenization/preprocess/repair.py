@@ -23,9 +23,14 @@ _FOOTER = re.compile(r"\s*Translated (?:with|by) (?:www\.)?DeepL(?:\.com)?(?:/Tr
 _HEADING = re.compile(
     r"^\s*(?:(?:ABSTRACT|ANNOTATION|ANOTATION)\s*:?|(?:Abstract|Annotation)\s*:|(?:Abstract|Annotation)(?=\s+[A-Z?]))\s*"
 )
-_KEYWORD_TAIL = re.compile(r"\s*(?:The )?(?:Keywords|KEYWORDS|Key words|Key word|key words)\s*:.*$", re.DOTALL)
+_KEYWORD_TAIL = re.compile(
+    r"\s*(?:The )?(?:Keywords|KEYWORDS|Key words|Key word|key words|Klíčová slova|Slova)\s*:.*$", re.DOTALL
+)
 _LATEX = (("\\,", " "), ("---", "—"), (" -- ", " – "), ("``", "“"))
 _LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"})
+# Cyrillic letters that look like Latin ones, from a wrong keyboard layout or to hide text from automatic checks.
+_LOOKALIKES = str.maketrans("аеорсухіїѕАВЕКМНОРСТХ", "aeopcyxiisABEKMHOPCTX")
+_MIXED_WORD = re.compile(r"[A-Za-z][\u0400-\u04ff]|[\u0400-\u04ff][a-z]")
 # A lost dash or space leaves two words as one. Such a word is mostly joined to one of these.
 _CONNECTORS = frozenset(
     [
@@ -105,6 +110,10 @@ def _replace_latex(text: str) -> str:
     return text
 
 
+def _replace_lookalikes(text: str) -> str:
+    return text.translate(_LOOKALIKES) if _MIXED_WORD.search(text) else text
+
+
 def _split_ligatures(text: str) -> str:
     return text.translate(_LIGATURES)
 
@@ -118,6 +127,7 @@ REPAIRS = (
     ("missing space after period", _add_spaces, False),
     ("LaTeX punctuation", _replace_latex, True),
     ("ligatures", _split_ligatures, True),
+    ("lookalike letters", _replace_lookalikes, True),
 )
 
 

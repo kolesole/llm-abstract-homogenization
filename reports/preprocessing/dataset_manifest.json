@@ -1,0 +1,17 @@
+{
+  "dataset_version": "2026-12-08",
+  "created_at": "2026-12-08T21:03:50+00:00",
+  "source_snapshot": "2026-12-03T21:59:18+00:00",
+  "git_commit": "4f39d66",
+  "n_records": 31120,
+  "n_analyzed": 30135,
+  "sha256": {
+    "theses.parquet": "69e6ef4ecad5946b18e49ed06803c600cfd336cc8530028b4e631086631d5cb7",
+    "theses.csv": "b80e50c797d36ab55bad1db9e6d3f3e8d84abf80650a75bc2a006d2fe9254823",
+    "theses_raw.parquet": "e011242783edfc3ca5c97636c595e6f952b0778a9cb57b74efdc4de01033a069",
+    "style_features.parquet": "52f063af65af31867f8b6adece4512b36724673b216748e1d30cce3435190bca",
+    "emb_lsa.parquet": "ed325fb726dda0cdfa30544b844a9eea3a83b5b6c6ef76d56fcc47acfeb792b3",
+    "emb_topic.parquet": "31bc33a8c89c052f1cd66c3f165f3a56e0261a70cdafd48c42d3e29c1e8d1d70",
+    "emb_specter2.parquet": "096987ffdbb93fcebc4e75ae7551ee359e3d97eb7294070cdc087f8cf26382cf"
+  }
+}

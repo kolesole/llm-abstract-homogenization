@@ -18,13 +18,27 @@ keywords = []
 dependencies = [
     "ipykernel>=7.1.0",
     "jupyter>=1.0.0",
-    "ipywidgets>=8.1.0"
+    "ipywidgets>=8.1.0",
+    "httpx>=0.28",
+    "pandas>=2.2",
+    "pyarrow>=18",
+    "lingua-language-detector>=2.0",
+    "datasketch>=1.6",
+    "wordfreq>=3.1.1",
+    "spacy>=3.8.18",
+    "en-core-web-sm",
+    "scikit-learn>=1.9.1",
+    "matplotlib>=3.11.2",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "pytest>=8",
     "ruff>=0.14.10",
 ]
+
+[project.scripts]
+theses = "llm_abstract_homogenization.main:main"
 
 [project.urls]
 Repository = "https://github.com/kolesole/llm-abstract-homogenization"
@@ -52,3 +66,10 @@ convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
+"tests/*" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

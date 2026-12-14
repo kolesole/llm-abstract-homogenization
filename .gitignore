@@ -215,5 +215,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 # Downloaded and processed datasets
+san_data.zip
+san_embeddings.zip
 /data/
 /docs/specs/

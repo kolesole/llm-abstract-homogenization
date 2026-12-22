@@ -29,6 +29,7 @@ dependencies = [
     "en-core-web-sm",
     "scikit-learn>=1.9.1",
     "matplotlib>=3.11.2",
+    "patsy>=1.0.3",
     "statsmodels>=0.15.0",
 ]
 

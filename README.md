@@ -68,6 +68,9 @@ The methods notebooks read the files from `data/processed/`.
 ### Rebuild the dataset
 
 You do not need this step to run the notebooks, if you already have two archives containing the finished dataset.
+On 29 December 2026 CTU DSpace was not responding, so the dataset could not be rebuilt from scratch:
+the first command below downloads the data from it.
+
 If you want to rebuild it, use a separate folder, so that the files from the archives are kept:
 
 ```bash

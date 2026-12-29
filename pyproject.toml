@@ -17,11 +17,15 @@ requires-python = ">=3.12"
 keywords = []
 dependencies = [
     "ipykernel>=7.1.0",
+    "ipython>=8.17",
     "jupyter>=1.0.0",
     "ipywidgets>=8.1.0",
+    "jinja2>=3.1",
     "httpx>=0.28",
+    "numpy>=1.26",
     "pandas>=2.2",
     "pyarrow>=18",
+    "scipy>=1.11",
     "lingua-language-detector>=2.0",
     "datasketch>=1.6",
     "wordfreq>=3.1.1",
@@ -37,6 +41,14 @@ dependencies = [
 dev = [
     "pytest>=8",
     "ruff>=0.14.10",
+]
+
+[dependency-groups]
+# Only for generating SPECTER2 vectors. Google Colab supplies its own file transfer API.
+specter2 = [
+    "adapters",
+    "torch",
+    "transformers",
 ]
 
 [project.scripts]

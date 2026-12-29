@@ -67,10 +67,17 @@ The methods notebooks read the files from `data/processed/`.
 
 ### Rebuild the dataset
 
+You do not need this step to run the notebooks, if you already have two archives containing the finished dataset.
+On 29 December 2026 CTU DSpace was not responding, so the dataset could not be rebuilt from scratch:
+the first command below downloads the data from it.
+
+If you want to rebuild it, use a separate folder, so that the files from the archives are kept:
+
 ```bash
-uv run theses collect
-uv run theses preprocess
-uv run theses embed
+uv run theses collect --data-dir data/rebuild
+uv run theses preprocess --data-dir data/rebuild --reports-dir data/rebuild/reports
+uv run theses embed --data-dir data/rebuild
 ```
 
+The first command downloads the current content of the repository, so the numbers can differ from those in the report.
 SPECTER2 vectors are computed separately in the [Colab notebook](notebooks/dataset/collect_emb_colab.ipynb).

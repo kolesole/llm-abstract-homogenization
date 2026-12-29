@@ -31,7 +31,24 @@ The [preprocessing reports](reports/preprocessing/) record the checks at each st
 ## Data availability
 
 We collected public metadata from [CTU DSpace](https://dspace.cvut.cz/).
-To request the processed dataset and embeddings, contact [Oleksii Kolesnichenko](mailto:kolesole@fel.cvut.cz).
+To request the processed dataset and embeddings, contact [Oleksii Kolesnichenko](mailto:kolesole@fel.cvut.cz) or [Alisa Skulakova](mailto:skulaali@fel.cvut.cz).
+
+## Project layout
+
+```
+notebooks/
+  dataset/                how the dataset was built, its columns, SPECTER2 in Colab
+  methods/                one notebook per method (report sections 3.1-3.4)
+llm_abstract_homogenization/
+  collect/                download of the metadata from CTU DSpace
+  preprocess/             cleaning, exclusions, text measures, style features
+  embeddings.py           LSA vectors and the input for SPECTER2
+  manifest.py             checksums of the dataset files
+  resources/              published list of style words
+reports/preprocessing/    what each preprocessing step changed
+tests/                    tests of the pipeline
+data/                     not in git, see Data availability
+```
 
 ## Development
 
@@ -47,3 +64,13 @@ uv sync --all-extras
 
 Extract both `san_data.zip` and `san_embeddings.zip` into the repository root, next to `pyproject.toml`.
 The methods notebooks read the files from `data/processed/`.
+
+### Rebuild the dataset
+
+```bash
+uv run theses collect
+uv run theses preprocess
+uv run theses embed
+```
+
+SPECTER2 vectors are computed separately in the [Colab notebook](notebooks/dataset/collect_emb_colab.ipynb).

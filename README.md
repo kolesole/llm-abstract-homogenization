@@ -1,58 +1,43 @@
-# llm-abstract-homogenization
+# The Dynamics of Stylistic Homogeneity and Lexical Diversity in Graduation Thesis Abstracts in the Era of LLMs
 
-Did the writing style and lexical diversity of CTU thesis abstracts change after LLMs appeared? Semester project in
-statistical analysis. Data: 30,135 bachelor's and master's theses of 2019-2026 from the university repository
-([DSpace](https://dspace.cvut.cz)), English texts only.
+Semester project for Statistical Analysis (SAN), Czech Technical University in Prague, 2026.
 
-## Notebooks
+We studied 30135 English abstracts of bachelor's and master's theses issued at CTU between January 2019 and September 2026.
+We asked whether abstracts from the same faculty and year became more similar in style, whether vocabulary within each abstract became less diverse, and how the frequency of selected marker words changed over time.
 
-### Dataset
+Later abstracts were more similar to their peers and had more varied vocabulary in the period comparison.
+Both findings were sensitive to the assumed time trend.
+Marker words became more frequent during 2023.
+The repository records when a thesis was issued.
+It does not tell us whether the author used an LLM.
 
-| notebook | what is inside |
-|---|---|
-| [dataset_construction.ipynb](notebooks/dataset/dataset_construction.ipynb) | how the dataset was built: collection, repairs, filters, measures, embeddings and checks |
-| [preprocessed_dataset.ipynb](notebooks/dataset/preprocessed_dataset.ipynb) | the columns which the analysis uses |
-| [collect_emb_colab.ipynb](notebooks/dataset/collect_emb_colab.ipynb) | SPECTER2 embeddings, run on a GPU in Google Colab |
+## Read the analysis
 
-### Methods
+The four methods notebooks contain saved figures and tables.
+You can review them in report order without downloading the dataset or running any code.
 
-| notebook | method |
-|---|---|
-| [dimensionality_reduction.ipynb](notebooks/methods/dimensionality_reduction.ipynb) | PCA and t-SNE |
-| [clustering.ipynb](notebooks/methods/clustering.ipynb) | k-means and HDBSCAN |
-| [linear_regression_mixed.ipynb](notebooks/methods/linear_regression_mixed.ipynb) | linear, weighted and mixed-effects regression |
-| [glm.ipynb](notebooks/methods/glm.ipynb) | generalized linear models and interrupted time series of marker words |
+| Report section | Notebook | What to look for |
+|---|---|---|
+| 3.1 | [Dimensionality reduction](notebooks/methods/dimensionality_reduction.ipynb) | Pooled and separate PCA, t-SNE across seeds and perplexities |
+| 3.2 | [Clustering](notebooks/methods/clustering.ipynb) | K-means stability, cosine similarity, HDBSCAN and faculty composition |
+| 3.3 | [Linear and mixed-effects regression](notebooks/methods/linear_regression_mixed.ipynb) | Peer similarity, lexical diversity, seasonality and time trends |
+| 3.4 | [Interrupted time series](notebooks/methods/glm.ipynb) | Marker counts, comparison of count models and quarterly rate ratios |
 
-## Project layout
+[Dataset construction](notebooks/dataset/dataset_construction.ipynb) documents collection, cleaning, exclusions and
+the figures in Section 2. The [data dictionary](notebooks/dataset/preprocessed_dataset.ipynb) describes the variables.
+The [SPECTER2 notebook](notebooks/dataset/collect_emb_colab.ipynb) generates embeddings in Google Colab.
+The [preprocessing reports](reports/preprocessing/) record the checks at each step.
 
-```
-llm_abstract_homogenization/   code which builds the dataset
-notebooks/dataset/             dataset notebooks
-notebooks/methods/             one notebook per method
-reports/preprocessing/         report of every preprocessing step
-tests/                         tests of the code
-data/                          the data, not in git
-```
+## Data availability
 
-## For developers
+We collected public metadata from [CTU DSpace](https://dspace.cvut.cz/).
+To request the processed dataset and embeddings, contact [Oleksii Kolesnichenko](mailto:kolesole@fel.cvut.cz).
+
+## Development
 
 ### Install
 
-Install [uv](https://docs.astral.sh/uv/).
-
-macOS and Linux:
-
-```bash
-wget -qO- https://astral.sh/uv/install.sh | sh
-```
-
-Windows:
-
-```bash
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-Then install the dependencies:
+Use Python 3.12 or later and [uv](https://docs.astral.sh/uv/). From the repository root, run
 
 ```bash
 uv sync --all-extras
@@ -60,68 +45,5 @@ uv sync --all-extras
 
 ### Data
 
-The data are **not in git**. You get two zip files from the team: `san_data.zip` and `san_embeddings.zip`. Unzip
-**both** into the root folder of the repository (the folder with `pyproject.toml`). You should get:
-
-```
-data/
-  raw/manifest.json
-  processed/theses.parquet           main table, one row per thesis
-  processed/theses.csv               the same table as CSV
-  processed/theses_raw.parquet       values as downloaded, before cleaning
-  processed/style_features.parquet   110 style features
-  processed/emb_specter2.parquet     embeddings, analyzed theses only
-  processed/emb_lsa.parquet
-  processed/emb_topic.parquet
-  processed/details/
-```
-
-Do not commit `data/` and do not change the files in it.
-
-### Run
-
-Open a notebook in VS Code, choose the `.venv` kernel and press **Run All**.
-
-```bash
-uv run pytest
-```
-
-### Load the data
-
-```python
-from pathlib import Path
-
-import pandas as pd
-
-DATA = Path("../../data/processed")  # from a notebook in notebooks/<folder>/
-
-theses = pd.read_parquet(DATA / "theses.parquet")
-theses = theses[theses.in_analysis].reset_index(drop=True)  # always filter first
-
-style = pd.read_parquet(DATA / "style_features.parquet")
-data = theses.merge(style, on="handle")
-
-emb = pd.read_parquet(DATA / "emb_specter2.parquet")  # the same theses, in the same order
-assert list(emb.handle) == list(theses.handle)
-X = emb.drop(columns="handle").to_numpy()
-```
-
-### Build the dataset again
-
-Only needed to check the processing itself. It takes about 15 minutes. Unzip `raw.zip` into `data/`, so that
-`data/raw/pages/` exists, and run:
-
-```bash
-uv run theses preprocess
-uv run theses embed
-```
-
-The SPECTER2 vectors are not built by these commands, because they need a GPU: run
-[collect_emb_colab.ipynb](notebooks/dataset/collect_emb_colab.ipynb). The file is also part of `san_embeddings.zip`.
-
-### Rules
-
-- Read the data from `data/processed/` only. Every analysis starts from `in_analysis`.
-- One branch per change, `fea/<name>` or `docs/<name>`, from an up-to-date `main`, with a pull request into `main`.
-- Code used by more than one notebook goes to `llm_abstract_homogenization/`, with a test in `tests/`.
-- Do not change the preprocessing without the team: it changes the data for everyone.
+Extract both `san_data.zip` and `san_embeddings.zip` into the repository root, next to `pyproject.toml`.
+The methods notebooks read the files from `data/processed/`.
